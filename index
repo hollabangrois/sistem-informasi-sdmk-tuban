@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Sistem Informasi SDMK</title>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f7fb;
+      color: #1f2937;
+    }
+
+    /* =========================
+       SIDEBAR
+    ========================= */
+
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 250px;
+      height: 100vh;
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      padding: 25px 18px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 35px;
+      padding: 0 10px;
+    }
+
+    .logo-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: #0f766e;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .logo-text h2 {
+      font-size: 15px;
+      color: #111827;
+    }
+
+    .logo-text p {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 3px;
+    }
+
+    .menu-title {
+      font-size: 11px;
+      color: #9ca3af;
+      margin: 0 12px 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .menu button {
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      padding: 12px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      color: #4b5563;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+
+    .menu button:hover {
+      background: #f0fdfa;
+      color: #0f766e;
+    }
+
+    .menu button.active {
+      background: #ecfdf5;
+      color: #0f766e;
+      font-weight: 600;
+    }
+
+    /* =========================
+       MAIN
+    ========================= */
+
+    .main {
+      margin-left: 250px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      height: 72px;
+      background: white;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+    }
+
+    .page-title h1 {
+      font-size: 20px;
+      color: #111827;
+    }
+
+    .page-title p {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .admin-info {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .content {
+      padding: 32px;
+    }
+
+    /* =========================
+       DASHBOARD
+    ========================= */
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 10px;
+    }
+
+    .card-number {
+      font-size: 28px;
+      font-weight: bold;
+      color: #111827;
+    }
+
+    .card-desc {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 7px;
+    }
+
+    .section {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 5px;
+    }
+
+    /* =========================
+       LAPORAN
+    ========================= */
+
+    .report-filter {
+      display: flex;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    select,
+    input {
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+      background: white;
+      min-width: 160px;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: #0f766e;
+    }
+
+    .btn {
+      border: none;
+      padding: 10px 17px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: #0f766e;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #115e59;
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .report-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 850px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #374151;
+      font-weight: 600;
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #4b5563;
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 45px 20px;
+      color: #9ca3af;
+      font-size: 13px;
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media (max-width: 1000px) {
+
+      .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+    }
+
+    @media (max-width: 700px) {
+
+      .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .main {
+        margin-left: 0;
+      }
+
+      .topbar {
+        padding: 0 20px;
+      }
+
+      .content {
+        padding: 20px;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .report-filter {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      select,
+      input {
+        width: 100%;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+<!-- =========================
+     SIDEBAR
+========================= -->
+
+<div class="sidebar">
+
+  <div class="logo">
+
+    <div class="logo-icon">
+      SD
+    </div>
+
+    <div class="logo-text">
+      <h2>Sistem Informasi SDMK</h2>
+      <p>Dinas Kesehatan Kab. Tuban</p>
+    </div>
+
+  </div>
+
+
+  <div class="menu-title">
+    Menu Utama
+  </div>
+
+
+  <div class="menu">
+
+    <button class="active" onclick="bukaHalaman('dashboard', this)">
+      Dashboard
+    </button>
+
+    <button onclick="bukaHalaman('kompetensi', this)">
+      Pengembangan Kompetensi
+    </button>
+
+    <button onclick="bukaHalaman('laporan', this)">
+      Laporan Pelatihan
+    </button>
+
+    <button onclick="bukaHalaman('sip', this)">
+      Monitoring SIP
+    </button>
+
+  </div>
+
+</div>
+
+
+<!-- =========================
+     MAIN
+========================= -->
+
+<div class="main">
+
+  <div class="topbar">
+
+    <div class="page-title">
+
+      <h1 id="judulHalaman">
+        Dashboard SDMK
+      </h1>
+
+      <p id="subjudulHalaman">
+        Sistem Informasi Sumber Daya Manusia Kesehatan
+      </p>
+
+    </div>
+
+    <div class="admin-info">
+      Dinas Kesehatan Kabupaten Tuban
+    </div>
+
+  </div>
+
+
+  <div class="content">
+
+    <!-- =========================
+         DASHBOARD
+    ========================= -->
+
+    <div id="halaman-dashboard">
+
+      <div class="dashboard-grid">
+
+        <div class="card">
+          <div class="card-label">
+            Total SDMK
+          </div>
+
+          <div class="card-number" id="totalSDMK">
+            -
+          </div>
+
+          <div class="card-desc">
+            Seluruh tenaga kesehatan
+          </div>
+        </div>
+
+
+        <div class="card">
+          <div class="card-label">
+            Fasyankes
+          </div>
+
+          <div class="card-number" id="totalFasyankes">
+            -
+          </div>
+
+          <div class="card-desc">
+            Fasilitas pelayanan kesehatan
+          </div>
+        </div>
+
+
+        <div class="card">
+          <div class="card-label">
+            SIP Akan Berakhir
+          </div>
+
+          <div class="card-number" id="sipAkanBerakhir">
+            -
+          </div>
+
+          <div class="card-desc">
+            Dalam 6 bulan
+          </div>
+        </div>
+
+
+        <div class="card">
+          <div class="card-label">
+            SIP Sudah Berakhir
+          </div>
+
+          <div class="card-number" id="sipBerakhir">
+            -
+          </div>
+
+          <div class="card-desc">
+            Perlu tindak lanjut
+          </div>
+        </div>
+
+      </div>
+
+
+      <div class="section">
+
+        <div class="section-header">
+
+          <div>
+            <div class="section-title">
+              Dashboard SDMK
+            </div>
+
+            <div class="section-subtitle">
+              Ringkasan data SDMK Kabupaten Tuban
+            </div>
+          </div>
+
+        </div>
+
+        <div class="empty-state">
+          Data dashboard akan kita hubungkan dengan Google Sheets pada tahap berikutnya.
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =========================
+         KOMPETENSI
+    ========================= -->
+
+    <div id="halaman-kompetensi" style="display:none;">
+
+      <div class="section">
+
+        <div class="section-title">
+          Pengembangan Kompetensi
+        </div>
+
+        <div class="section-subtitle">
+          Pencarian dan penambahan data pengembangan kompetensi SDMK.
+        </div>
+
+        <div class="empty-state">
+          Fitur ini akan kita hubungkan dengan API pada tahap berikutnya.
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =========================
+         LAPORAN
+    ========================= -->
+
+    <div id="halaman-laporan" style="display:none;">
+
+      <div class="section">
+
+        <div class="section-header">
+
+          <div>
+
+            <div class="section-title">
+              Laporan Pelatihan
+            </div>
+
+            <div class="section-subtitle">
+              Laporan pengembangan kompetensi berdasarkan tahun.
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- FILTER -->
+
+        <div class="report-filter">
+
+          <div class="form-group">
+
+            <label>
+              Tahun
+            </label>
+
+            <select id="tahunLaporan">
+
+              <option value="2027">
+                2027
+              </option>
+
+              <option value="2026">
+                2026
+              </option>
+
+              <option value="2025">
+                2025
+              </option>
+
+              <option value="2024">
+                2024
+              </option>
+
+              <option value="2023">
+                2023
+              </option>
+
+              <option value="2022">
+                2022
+              </option>
+
+            </select>
+
+          </div>
+
+
+          <button class="btn btn-primary"
+                  onclick="ambilLaporanPublik()">
+
+            Tampilkan Laporan
+
+          </button>
+
+        </div>
+
+
+        <!-- ACTION -->
+
+        <div class="report-actions">
+
+          <button class="btn btn-secondary"
+                  onclick="cetakLaporan()">
+
+            Cetak
+
+          </button>
+
+          <button class="btn btn-secondary"
+                  onclick="exportExcel()">
+
+            Export Excel
+
+          </button>
+
+        </div>
+
+
+        <!-- TABLE -->
+
+        <div class="table-wrapper">
+
+          <table id="tabelLaporan">
+
+            <thead>
+              <tr>
+                <th>Nama Fasyankes</th>
+                <th>Jenis Tenaga</th>
+                <th>Nama</th>
+                <th>Pelatihan</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr>
+                <td colspan="4">
+
+                  <div class="empty-state">
+                    Silakan pilih tahun kemudian klik
+                    "Tampilkan Laporan".
+                  </div>
+
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =========================
+         SIP
+    ========================= -->
+
+    <div id="halaman-sip" style="display:none;">
+
+      <div class="section">
+
+        <div class="section-title">
+          Monitoring SIP
+        </div>
+
+        <div class="section-subtitle">
+          Monitoring status Surat Izin Praktik SDMK.
+        </div>
+
+        <div class="empty-state">
+          Fitur monitoring SIP akan kita hubungkan dengan Google Sheets.
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+  // =========================================
+  // PINDAH HALAMAN
+  // =========================================
+
+  function bukaHalaman(nama, tombol) {
+
+    document.getElementById("halaman-dashboard").style.display = "none";
+    document.getElementById("halaman-kompetensi").style.display = "none";
+    document.getElementById("halaman-laporan").style.display = "none";
+    document.getElementById("halaman-sip").style.display = "none";
+
+    document.getElementById(
+      "halaman-" + nama
+    ).style.display = "block";
+
+
+    const judul = {
+      dashboard: "Dashboard SDMK",
+      kompetensi: "Pengembangan Kompetensi",
+      laporan: "Laporan Pelatihan",
+      sip: "Monitoring SIP"
+    };
+
+
+    const subjudul = {
+      dashboard: "Sistem Informasi Sumber Daya Manusia Kesehatan",
+      kompetensi: "Kelola pengembangan kompetensi SDMK",
+      laporan: "Laporan pengembangan kompetensi SDMK",
+      sip: "Monitoring status Surat Izin Praktik"
+    };
+
+
+    document.getElementById("judulHalaman").textContent =
+      judul[nama];
+
+    document.getElementById("subjudulHalaman").textContent =
+      subjudul[nama];
+
+
+    document.querySelectorAll(".menu button")
+      .forEach(function(btn) {
+        btn.classList.remove("active");
+      });
+
+    tombol.classList.add("active");
+
+  }
+
+
+  // =========================================
+  // API
+  // =========================================
+
+  const API_URL =
+    "https://script.google.com/macros/s/AKfycbzq68tMEsCfnVZedEZQsgiMi7Vg3R2imBBZtZ-mnOIenCm6KxnUcu17dL9wijSKTbE-/exec";
+
+
+  // =========================================
+  // LAPORAN PUBLIK
+  // =========================================
+
+  function ambilLaporanPublik() {
+
+    const tahun =
+      document.getElementById("tahunLaporan").value;
+
+    const url =
+      API_URL +
+      "?action=laporan" +
+      "&tahun=" + encodeURIComponent(tahun) +
+      "&mode=publik";
+
+
+    fetch(url)
+      .then(function(response) {
+        return response.json();
+      })
+
+      .then(function(hasil) {
+
+        if (hasil.status !== "success") {
+
+          alert(hasil.pesan || "Gagal mengambil laporan.");
+
+          return;
+        }
+
+        tampilkanLaporan(hasil);
+
+      })
+
+      .catch(function(error) {
+
+        alert(
+          "Tidak dapat terhubung ke server."
+        );
+
+        console.error(error);
+
+      });
+
+  }
+
+
+  // =========================================
+  // TAMPILKAN LAPORAN
+  // =========================================
+
+  function tampilkanLaporan(hasil) {
+
+    const tbody =
+      document.querySelector("#tabelLaporan tbody");
+
+    tbody.innerHTML = "";
+
+
+    if (!hasil.data || hasil.data.length === 0) {
+
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="4">
+            <div class="empty-state">
+              Tidak ada data pelatihan pada tahun yang dipilih.
+            </div>
+          </td>
+        </tr>
+      `;
+
+      return;
+    }
+
+
+    const tahun = hasil.tahun[0];
+
+    hasil.data.forEach(function(row) {
+
+      const tr = document.createElement("tr");
+
+      tr.innerHTML = `
+        <td>${row.NAMA_FASYANKES || ""}</td>
+        <td>${row.JENIS_TENAGA || ""}</td>
+        <td>${row.NAMA || ""}</td>
+        <td>${row["PELATIHAN_" + tahun] || ""}</td>
+      `;
+
+      tbody.appendChild(tr);
+
+    });
+
+  }
+
+
+  // =========================================
+  // CETAK
+  // =========================================
+
+  function cetakLaporan() {
+
+    alert(
+      "Fitur cetak akan kita hubungkan setelah sistem laporan selesai."
+    );
+
+  }
+
+
+  // =========================================
+  // EXPORT EXCEL
+  // =========================================
+
+  function exportExcel() {
+
+    alert(
+      "Fitur Export Excel akan kita hubungkan setelah sistem laporan selesai."
+    );
+
+  }
+
+</script>
+
+</body>
+</html>
