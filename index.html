@@ -366,6 +366,66 @@
       }
 
     }
+    /* =========================
+   POPUP LOGIN ADMIN
+========================= */
+
+.popup-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.popup-box {
+  width: 360px;
+  max-width: 90%;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  position: relative;
+}
+
+.popup-box h2 {
+  margin-top: 0;
+}
+
+.popup-box input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.popup-box button:not(.popup-close) {
+  width: 100%;
+  padding: 11px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.popup-close {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  border: none;
+  background: none;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+#pesanLoginAdmin {
+  margin-top: 12px;
+  font-size: 14px;
+}
 
   </style>
 </head>
@@ -641,6 +701,12 @@
             Tampilkan Laporan
 
           </button>
+          <button class="btn btn-secondary"
+                  onclick="bukaPopupAdmin()">
+
+            Laporan Detail Admin
+
+          </button>
 
         </div>
 
@@ -912,8 +978,63 @@
     );
 
   }
+// =========================
+// POPUP LOGIN ADMIN
+// =========================
 
+function bukaPopupAdmin() {
+
+  document.getElementById("popupAdmin").style.display = "flex";
+
+}
+
+
+function tutupPopupAdmin() {
+
+  document.getElementById("popupAdmin").style.display = "none";
+
+}
+...
 </script>
+
+<!-- POPUP LOGIN ADMIN -->
+<div id="popupAdmin" class="popup-overlay">
+
+  <div class="popup-box">
+
+    <button class="popup-close"
+            onclick="tutupPopupAdmin()">
+      ×
+    </button>
+
+    <h2>Login Admin</h2>
+
+    <p>
+      Login diperlukan untuk melihat laporan detail
+      yang memuat NIK.
+    </p>
+
+    <input
+      type="text"
+      id="usernameAdmin"
+      placeholder="Username">
+
+    <input
+      type="password"
+      id="passwordAdmin"
+      placeholder="Password">
+
+    <button
+      class="btn btn-primary"
+      onclick="loginAdminWeb()">
+      Login Admin
+    </button>
+
+    <div id="pesanLoginAdmin"></div>
+
+  </div>
+
+</div>
 
 </body>
 </html>
