@@ -1080,6 +1080,50 @@ function loginAdminWeb() {
     });
 
 }
+// =========================================
+// LAPORAN DETAIL ADMIN
+// =========================================
+
+function ambilLaporanAdmin() {
+
+  const tahun =
+    document.getElementById("tahunLaporan").value;
+
+  const token =
+    sessionStorage.getItem("adminToken");
+
+  if (!token) {
+    alert("Silakan login Admin terlebih dahulu.");
+    return;
+  }
+
+  const url =
+    API_URL +
+    "?action=laporan" +
+    "&tahun=" + encodeURIComponent(tahun) +
+    "&mode=admin" +
+    "&token=" + encodeURIComponent(token);
+
+  fetch(url)
+    .then(function(response) {
+      return response.json();
+    })
+    .then(function(hasil) {
+
+      if (hasil.status !== "success") {
+        alert(hasil.pesan || "Gagal mengambil laporan Admin.");
+        return;
+      }
+
+      tampilkanLaporanAdmin(hasil);
+
+    })
+    .catch(function(error) {
+      console.error(error);
+      alert("Tidak dapat terhubung ke server.");
+    });
+
+}
   
 </script>
 
