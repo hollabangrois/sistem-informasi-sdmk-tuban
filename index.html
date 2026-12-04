@@ -1033,6 +1033,10 @@ function tampilkanLaporanAdmin(hasil) {
 // EXPORT EXCEL
 // =========================================
 
+// =========================================
+// EXPORT EXCEL
+// =========================================
+
 function exportExcel() {
 
   const tabel = document.getElementById("tabelLaporan");
@@ -1040,22 +1044,66 @@ function exportExcel() {
   const tahun =
     document.getElementById("tahunLaporan").value;
 
-  // Periksa pustaka Excel
   if (typeof XLSX === "undefined") {
     alert("Pustaka Excel belum berhasil dimuat.");
     return;
   }
 
-  // Ambil seluruh data dari tabel yang sedang ditampilkan
-  const workbook = XLSX.utils.table_to_book(tabel, {
-    sheet: "Laporan Pelatihan"
+  // Ambil judul kolom
+  const headers = Array.from(
+    tabel.querySelectorAll("thead th")
+  ).map(function(th) {
+    return th.innerText.trim();
   });
 
-  // Nama file
+  // Cari posisi kolom NIK
+  const indexNIK = headers.indexOf("NIK");
+
+  // Ambil isi tabel
+  const rows = [];
+
+  const barisTabel = tabel.querySelectorAll("tbody tr");
+
+  barisTabel.forEach(function(tr) {
+
+    const cells = Array.from(tr.querySelectorAll("td"));
+
+    // Lewati baris pesan kosong
+    if (cells.length !== headers.length) return;
+
+    const row = cells.map(function(td, index) {
+
+      const nilai = td.innerText.trim();
+
+      // Pastikan NIK tetap berupa teks
+      if (index === indexNIK) {
+        return String(nilai);
+      }
+
+      return nilai;
+
+    });
+
+    rows.push(row);
+
+  });
+
+  // Buat worksheet dari data teks
+  const dataExcel = [headers, ...rows];
+
+  const worksheet = XLSX.utils.aoa_to_sheet(dataExcel);
+
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    "Laporan Pelatihan"
+  );
+
   const namaFile =
     "Laporan_Pelatihan_" + tahun + ".xlsx";
 
-  // Unduh Excel
   XLSX.writeFile(workbook, namaFile);
 
 }
