@@ -1027,13 +1027,108 @@ function tampilkanLaporanAdmin(hasil) {
   // CETAK
   // =========================================
 
-  function cetakLaporan() {
+  
+function cetakLaporan() {
 
-    alert(
-      "Fitur cetak akan kita hubungkan setelah sistem laporan selesai."
-    );
+  const tabel =
+    document.getElementById("tabelLaporan");
 
+  const tahun =
+    document.getElementById("tahunLaporan").value;
+
+  // Ambil tabel yang sedang tampil
+  const isiTabel = tabel.outerHTML;
+
+  const jendelaCetak = window.open("", "_blank");
+
+  if (!jendelaCetak) {
+    alert("Popup diblokir browser. Izinkan popup untuk website ini.");
+    return;
   }
+
+  jendelaCetak.document.write(`
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+      <meta charset="UTF-8">
+      <title>Laporan Pelatihan ${tahun}</title>
+
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          color: #111;
+          padding: 25px;
+        }
+
+        .judul {
+          text-align: center;
+          margin-bottom: 25px;
+        }
+
+        .judul h2 {
+          font-size: 18px;
+          margin-bottom: 5px;
+        }
+
+        .judul p {
+          font-size: 13px;
+          margin: 4px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 11px;
+        }
+
+        th, td {
+          border: 1px solid #333;
+          padding: 8px;
+          text-align: left;
+          vertical-align: top;
+        }
+
+        th {
+          background: #e5e7eb;
+          font-weight: bold;
+        }
+
+        @page {
+          size: A4 landscape;
+          margin: 15mm;
+        }
+
+        @media print {
+          body {
+            padding: 0;
+          }
+        }
+      </style>
+    </head>
+
+    <body>
+
+      <div class="judul">
+        <h2>DINAS KESEHATAN KABUPATEN TUBAN</h2>
+        <p>SISTEM INFORMASI SUMBER DAYA MANUSIA KESEHATAN</p>
+        <p><strong>LAPORAN PENGEMBANGAN KOMPETENSI TAHUN ${tahun}</strong></p>
+      </div>
+
+      ${isiTabel}
+
+    </body>
+    </html>
+  `);
+
+  jendelaCetak.document.close();
+
+  jendelaCetak.onload = function() {
+    jendelaCetak.focus();
+    jendelaCetak.print();
+  };
+
+}
+
 
 
   // =========================================
