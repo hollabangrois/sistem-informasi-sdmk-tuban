@@ -1029,13 +1029,36 @@ function tampilkanLaporanAdmin(hasil) {
   // EXPORT EXCEL
   // =========================================
 
-  function exportExcel() {
+  // =========================================
+// EXPORT EXCEL
+// =========================================
 
-    alert(
-      "Fitur Export Excel akan kita hubungkan setelah sistem laporan selesai."
-    );
+function exportExcel() {
 
+  const tabel = document.getElementById("tabelLaporan");
+
+  const tahun =
+    document.getElementById("tahunLaporan").value;
+
+  // Periksa pustaka Excel
+  if (typeof XLSX === "undefined") {
+    alert("Pustaka Excel belum berhasil dimuat.");
+    return;
   }
+
+  // Ambil seluruh data dari tabel yang sedang ditampilkan
+  const workbook = XLSX.utils.table_to_book(tabel, {
+    sheet: "Laporan Pelatihan"
+  });
+
+  // Nama file
+  const namaFile =
+    "Laporan_Pelatihan_" + tahun + ".xlsx";
+
+  // Unduh Excel
+  XLSX.writeFile(workbook, namaFile);
+
+}
 // =========================
 // POPUP LOGIN ADMIN
 // =========================
