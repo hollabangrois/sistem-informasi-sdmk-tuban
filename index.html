@@ -968,6 +968,10 @@
 
         namaSelect.disabled = false;
 
+        const cariNama = document.getElementById("cariNamaSDMK");
+
+        cariNama.disabled = false;
+        cariNama.value = "";
       });
 
     } catch (error) {
@@ -1028,7 +1032,72 @@
       });
 
   }
+// =========================================
+// PENCARIAN NAMA PEGAWAI
+// =========================================
 
+document.getElementById("cariNamaSDMK")
+  .addEventListener("input", async function() {
+
+    const nama = this.value.trim();
+
+    const jenisFasyankes =
+      document.getElementById("jenisFasyankes").value;
+
+    const namaFasyankes =
+      document.getElementById("namaFasyankes").value;
+
+    const hasilPencarian =
+      document.getElementById("hasilPencarianSDMK");
+
+    hasilPencarian.innerHTML = "";
+
+    if (nama.length < 3) {
+      return;
+    }
+
+    try {
+
+      const url =
+        API_URL +
+        "?action=cari" +
+        "&jenisFasyankes=" + encodeURIComponent(jenisFasyankes) +
+        "&namaFasyankes=" + encodeURIComponent(namaFasyankes) +
+        "&nama=" + encodeURIComponent(nama);
+
+      const response = await fetch(url);
+      const hasil = await response.json();
+
+      if (!Array.isArray(hasil) || hasil.length === 0) {
+        hasilPencarian.innerHTML =
+          "<p>Data pegawai tidak ditemukan.</p>";
+        return;
+      }
+
+      hasil.forEach(pegawai => {
+
+        const item = document.createElement("div");
+
+        item.innerHTML = `
+          <strong>${pegawai.NAMA}</strong><br>
+          NIP: ${pegawai.NIP || "-"}<br>
+          Jenis Tenaga: ${pegawai.JENIS_TENAGA || "-"}
+        `;
+
+        hasilPencarian.appendChild(item);
+
+      });
+
+    } catch (error) {
+
+      console.error(error);
+
+      hasilPencarian.innerHTML =
+        "<p>Terjadi kesalahan saat mencari pegawai.</p>";
+
+    }
+
+});
 
   // =========================================
   // TAMPILKAN LAPORAN
