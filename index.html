@@ -1078,13 +1078,23 @@ document.getElementById("cariNamaSDMK")
 
         const item = document.createElement("div");
 
-        item.innerHTML = `
-          <strong>${pegawai.NAMA}</strong><br>
-          NIP: ${pegawai.NIP || "-"}<br>
-          Jenis Tenaga: ${pegawai.JENIS_TENAGA || "-"}
-        `;
+      item.innerHTML = `
+        <strong>${pegawai.NAMA}</strong><br>
+        NIP: ${pegawai.NIP || "-"}<br>
+        Jenis Tenaga: ${pegawai.JENIS_TENAGA || "-"}
+       `;
 
-        hasilPencarian.appendChild(item);
+      item.style.padding = "12px";
+      item.style.marginBottom = "8px";
+      item.style.border = "1px solid #ddd";
+      item.style.borderRadius = "8px";
+      item.style.cursor = "pointer";
+
+      item.addEventListener("click", function() {
+        tampilkanDetailSDMK(pegawai.ID_SDMK);
+});
+
+hasilPencarian.appendChild(item);
 
       });
 
@@ -1610,7 +1620,57 @@ function tampilkanLaporanAdmin(hasil) {
   });
 
 }
-  
+// =========================================
+// DETAIL DATA PEGAWAI
+// =========================================
+
+async function tampilkanDetailSDMK(idSDMK) {
+
+  const tempatDetail =
+    document.getElementById("detailPegawaiSDMK");
+
+  tempatDetail.innerHTML = "Memuat data pegawai...";
+
+  try {
+
+    const response = await fetch(
+      API_URL +
+      "?action=detail&idSDMK=" +
+      encodeURIComponent(idSDMK)
+    );
+
+    const hasil = await response.json();
+
+    if (hasil.status !== "success") {
+      throw new Error(hasil.pesan || "Gagal mengambil detail pegawai");
+    }
+
+    const pegawai = hasil.data;
+
+    tempatDetail.innerHTML = `
+      <div class="section" style="margin-top:20px;">
+
+        <h3>Detail Pegawai</h3>
+
+        <p><strong>Nama:</strong> ${pegawai.NAMA || "-"}</p>
+        <p><strong>NIP:</strong> ${pegawai.NIP || "-"}</p>
+        <p><strong>Fasyankes:</strong> ${pegawai.NAMA_FASYANKES || "-"}</p>
+        <p><strong>Jenis Tenaga:</strong> ${pegawai.JENIS_TENAGA || "-"}</p>
+        <p><strong>Status Pegawai:</strong> ${pegawai.STATUS_PEGAWAI || "-"}</p>
+
+      </div>
+    `;
+
+  } catch (error) {
+
+    console.error(error);
+
+    tempatDetail.innerHTML =
+      "<p>Gagal menampilkan detail pegawai.</p>";
+
+  }
+
+}  
 </script>
 
 <!-- POPUP LOGIN ADMIN -->
