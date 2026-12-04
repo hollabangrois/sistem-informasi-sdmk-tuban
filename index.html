@@ -892,6 +892,98 @@
 
 
   // =========================================
+  // DAFTAR FASYANKES
+  // =========================================
+
+  async function muatDaftarFasyankes() {
+
+    const jenisSelect =
+      document.getElementById("jenisFasyankes");
+
+    const namaSelect =
+      document.getElementById("namaFasyankes");
+
+    try {
+
+      const response = await fetch(
+        API_URL + "?action=daftarFasyankes"
+      );
+
+      const hasil = await response.json();
+
+      if (hasil.status !== "success") {
+        throw new Error("Gagal mengambil daftar fasyankes");
+      }
+
+      // Ambil kategori unik dari Google Sheets
+      const daftarJenis = [
+        ...new Set(
+          hasil.data.map(item => item.jenisFasyankes)
+        )
+      ].sort();
+
+      // Isi dropdown jenis fasyankes
+      jenisSelect.innerHTML =
+        '<option value="">Pilih Jenis Fasyankes</option>';
+
+      daftarJenis.forEach(jenis => {
+
+        const option = document.createElement("option");
+
+        option.value = jenis;
+        option.textContent = jenis;
+
+        jenisSelect.appendChild(option);
+
+      });
+
+      jenisSelect.disabled = false;
+
+      // Saat jenis fasyankes dipilih
+      jenisSelect.addEventListener("change", function() {
+
+        const jenisDipilih = this.value;
+
+        namaSelect.innerHTML =
+          '<option value="">Pilih Nama Fasyankes</option>';
+
+        namaSelect.disabled = true;
+
+        if (!jenisDipilih) return;
+
+        const daftarNama = hasil.data.filter(item =>
+          item.jenisFasyankes === jenisDipilih
+        );
+
+        daftarNama.forEach(item => {
+
+          const option = document.createElement("option");
+
+          option.value = item.namaFasyankes;
+          option.textContent = item.namaFasyankes;
+
+          namaSelect.appendChild(option);
+
+        });
+
+        namaSelect.disabled = false;
+
+      });
+
+    } catch (error) {
+
+      console.error(error);
+
+      alert("Gagal memuat daftar fasyankes. Silakan muat ulang halaman.");
+
+    }
+
+  }
+
+  // Jalankan saat halaman dibuka
+  muatDaftarFasyankes();
+
+  // =========================================
   // LAPORAN PUBLIK
   // =========================================
 
