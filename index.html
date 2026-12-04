@@ -994,6 +994,92 @@ function tutupPopupAdmin() {
   document.getElementById("popupAdmin").style.display = "none";
 
 }
+// =========================
+// LOGIN ADMIN
+// =========================
+
+function loginAdminWeb() {
+
+  const username =
+    document.getElementById("usernameAdmin").value;
+
+  const password =
+    document.getElementById("passwordAdmin").value;
+
+  const pesan =
+    document.getElementById("pesanLoginAdmin");
+
+
+  if (!username || !password) {
+
+    pesan.innerText =
+      "Username dan password wajib diisi.";
+
+    return;
+
+  }
+
+
+  pesan.innerText =
+    "Memeriksa login...";
+
+
+  const url =
+    API_URL +
+    "?action=login" +
+    "&username=" + encodeURIComponent(username) +
+    "&password=" + encodeURIComponent(password);
+
+
+  fetch(url)
+
+    .then(function(response) {
+      return response.json();
+    })
+
+    .then(function(hasil) {
+
+      if (hasil.status !== "success") {
+
+        pesan.innerText =
+          hasil.pesan || "Login Admin gagal.";
+
+        return;
+
+      }
+
+
+      // Simpan token Admin
+      sessionStorage.setItem(
+        "adminToken",
+        hasil.token
+      );
+
+
+      pesan.innerText =
+        "Login berhasil.";
+
+
+      setTimeout(function() {
+
+        tutupPopupAdmin();
+
+        ambilLaporanAdmin();
+
+      }, 500);
+
+    })
+
+    .catch(function(error) {
+
+      console.error(error);
+
+      pesan.innerText =
+        "Tidak dapat terhubung ke server.";
+
+    });
+
+}
   
 </script>
 
