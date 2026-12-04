@@ -1053,8 +1053,10 @@ document.getElementById("cariNamaSDMK")
     hasilPencarian.innerHTML = "";
 
     if (nama.length < 3) {
-      return;
-    }
+  hasilPencarian.innerHTML = "";
+  document.getElementById("detailPegawaiSDMK").innerHTML = "";
+  return;
+}
 
     try {
 
@@ -1074,29 +1076,49 @@ document.getElementById("cariNamaSDMK")
         return;
       }
 
-      hasil.forEach(pegawai => {
+      const pegawaiUnik = [];
+const nipSudahAda = new Set();
 
-        const item = document.createElement("div");
+hasil.forEach(pegawai => {
 
-      item.innerHTML = `
-        <strong>${pegawai.NAMA}</strong><br>
-        NIP: ${pegawai.NIP || "-"}<br>
-        Jenis Tenaga: ${pegawai.JENIS_TENAGA || "-"}
-       `;
+  const nip = String(pegawai.NIP || "").trim();
 
-      item.style.padding = "12px";
-      item.style.marginBottom = "8px";
-      item.style.border = "1px solid #ddd";
-      item.style.borderRadius = "8px";
-      item.style.cursor = "pointer";
+  const kunci = nip
+    ? "NIP_" + nip
+    : "ID_" + pegawai.ID_SDMK;
 
-      item.addEventListener("click", function() {
-        tampilkanDetailSDMK(pegawai.ID_SDMK);
+  if (nipSudahAda.has(kunci)) {
+    return;
+  }
+
+  nipSudahAda.add(kunci);
+  pegawaiUnik.push(pegawai);
+
 });
 
-hasilPencarian.appendChild(item);
+pegawaiUnik.forEach(pegawai => {
 
-      });
+  const item = document.createElement("div");
+
+  item.innerHTML = `
+    <strong>${pegawai.NAMA}</strong><br>
+    NIP: ${pegawai.NIP || "-"}<br>
+    Jenis Tenaga: ${pegawai.JENIS_TENAGA || "-"}
+  `;
+
+  item.style.padding = "12px";
+  item.style.marginBottom = "8px";
+  item.style.border = "1px solid #ddd";
+  item.style.borderRadius = "8px";
+  item.style.cursor = "pointer";
+
+  item.addEventListener("click", function() {
+    tampilkanDetailSDMK(pegawai.ID_SDMK);
+  });
+
+  hasilPencarian.appendChild(item);
+
+});
 
     } catch (error) {
 
