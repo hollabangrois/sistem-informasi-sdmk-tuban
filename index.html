@@ -952,7 +952,64 @@
     });
 
   }
+// =========================================
+// TAMPILKAN LAPORAN ADMIN
+// =========================================
 
+function tampilkanLaporanAdmin(hasil) {
+
+  const tabel = document.getElementById("tabelLaporan");
+
+  const thead = tabel.querySelector("thead");
+  const tbody = tabel.querySelector("tbody");
+
+  // Header khusus Admin
+  thead.innerHTML = `
+    <tr>
+      <th>Nama Fasyankes</th>
+      <th>Jenis Tenaga</th>
+      <th>Nama</th>
+      <th>NIK</th>
+      <th>Pelatihan</th>
+    </tr>
+  `;
+
+  tbody.innerHTML = "";
+
+  if (!hasil.data || hasil.data.length === 0) {
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5">
+          <div class="empty-state">
+            Tidak ada data pelatihan pada tahun yang dipilih.
+          </div>
+        </td>
+      </tr>
+    `;
+
+    return;
+  }
+
+  const tahun = hasil.tahun[0];
+
+  hasil.data.forEach(function(row) {
+
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td>${row.NAMA_FASYANKES || ""}</td>
+      <td>${row.JENIS_TENAGA || ""}</td>
+      <td>${row.NAMA || ""}</td>
+      <td>${row.NIK || ""}</td>
+      <td>${row["PELATIHAN_" + tahun] || ""}</td>
+    `;
+
+    tbody.appendChild(tr);
+
+  });
+
+}
 
   // =========================================
   // CETAK
