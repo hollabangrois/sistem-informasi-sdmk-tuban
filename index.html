@@ -912,6 +912,17 @@
   // =========================================
 
   function tampilkanLaporan(hasil) {
+    const thead =
+  document.querySelector("#tabelLaporan thead");
+
+thead.innerHTML = `
+  <tr>
+    <th>Nama Fasyankes</th>
+    <th>Jenis Tenaga</th>
+    <th>Nama</th>
+    <th>Pelatihan</th>
+  </tr>
+`;
 
     const tbody =
       document.querySelector("#tabelLaporan tbody");
