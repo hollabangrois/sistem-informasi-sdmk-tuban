@@ -1032,12 +1032,17 @@
       });
 
   }
+
 // =========================================
 // PENCARIAN NAMA PEGAWAI
 // =========================================
 
+let nomorPencarian = 0;
+
 document.getElementById("cariNamaSDMK")
   .addEventListener("input", async function() {
+
+    const nomorSaatIni = ++nomorPencarian;
 
     const nama = this.value.trim();
 
@@ -1050,13 +1055,15 @@ document.getElementById("cariNamaSDMK")
     const hasilPencarian =
       document.getElementById("hasilPencarianSDMK");
 
+    const detailPegawai =
+      document.getElementById("detailPegawaiSDMK");
+
     hasilPencarian.innerHTML = "";
+    detailPegawai.innerHTML = "";
 
     if (nama.length < 3) {
-  hasilPencarian.innerHTML = "";
-  document.getElementById("detailPegawaiSDMK").innerHTML = "";
-  return;
-}
+      return;
+    }
 
     try {
 
@@ -1070,57 +1077,73 @@ document.getElementById("cariNamaSDMK")
       const response = await fetch(url);
       const hasil = await response.json();
 
+      // Abaikan hasil pencarian yang sudah lama
+      if (nomorSaatIni !== nomorPencarian) {
+        return;
+      }
+
       if (!Array.isArray(hasil) || hasil.length === 0) {
         hasilPencarian.innerHTML =
           "<p>Data pegawai tidak ditemukan.</p>";
         return;
       }
 
-      const pegawaiUnik = [];
-const nipSudahAda = new Set();
+      // Hilangkan data pegawai yang memiliki NIP sama
+      const pegawaiUnik = new Map();
 
-hasil.forEach(pegawai => {
+      hasil.forEach(pegawai => {
 
-  const nip = String(pegawai.NIP || "").trim();
+        const nip = String(pegawai.NIP || "").trim();
 
-  const kunci = nip
-    ? "NIP_" + nip
-    : "ID_" + pegawai.ID_SDMK;
+        const kunci = nip
+          ? "NIP_" + nip
+          : "ID_" + pegawai.ID_SDMK;
 
-  if (nipSudahAda.has(kunci)) {
-    return;
-  }
+        if (!pegawaiUnik.has(kunci)) {
+          pegawaiUnik.set(kunci, pegawai);
+        }
 
-  nipSudahAda.add(kunci);
-  pegawaiUnik.push(pegawai);
+      });
 
-});
+      // Tampilkan hasil yang sudah bersih
+      pegawaiUnik.forEach(pegawai => {
 
-pegawaiUnik.forEach(pegawai => {
+        const item = document.createElement("div");
 
-  const item = document.createElement("div");
+        const namaPegawai = document.createElement("strong");
+        namaPegawai.textContent = pegawai.NAMA || "-";
 
-  item.innerHTML = `
-    <strong>${pegawai.NAMA}</strong><br>
-    NIP: ${pegawai.NIP || "-"}<br>
-    Jenis Tenaga: ${pegawai.JENIS_TENAGA || "-"}
-  `;
+        const nipPegawai = document.createElement("div");
+        nipPegawai.textContent =
+          "NIP: " + (pegawai.NIP || "-");
 
-  item.style.padding = "12px";
-  item.style.marginBottom = "8px";
-  item.style.border = "1px solid #ddd";
-  item.style.borderRadius = "8px";
-  item.style.cursor = "pointer";
+        const jenisTenaga = document.createElement("div");
+        jenisTenaga.textContent =
+          "Jenis Tenaga: " + (pegawai.JENIS_TENAGA || "-");
 
-  item.addEventListener("click", function() {
-    tampilkanDetailSDMK(pegawai.ID_SDMK);
-  });
+        item.appendChild(namaPegawai);
+        item.appendChild(nipPegawai);
+        item.appendChild(jenisTenaga);
 
-  hasilPencarian.appendChild(item);
+        item.style.padding = "12px";
+        item.style.marginBottom = "8px";
+        item.style.border = "1px solid #ddd";
+        item.style.borderRadius = "8px";
+        item.style.cursor = "pointer";
 
-});
+        item.addEventListener("click", function() {
+          tampilkanDetailSDMK(pegawai.ID_SDMK);
+        });
+
+        hasilPencarian.appendChild(item);
+
+      });
 
     } catch (error) {
+
+      if (nomorSaatIni !== nomorPencarian) {
+        return;
+      }
 
       console.error(error);
 
@@ -1130,6 +1153,7 @@ pegawaiUnik.forEach(pegawai => {
     }
 
 });
+
 
   // =========================================
   // TAMPILKAN LAPORAN
