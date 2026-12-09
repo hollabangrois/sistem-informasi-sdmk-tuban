@@ -1794,6 +1794,90 @@ async function tampilkanDetailSDMK(idSDMK) {
   }
 
 }
+ 
+    // Tombol tambah pelatihan
+    const tombolTambah = document.createElement("button");
+
+    tombolTambah.textContent = "+ Tambah Pelatihan";
+    tombolTambah.type = "button";
+    tombolTambah.style.marginTop = "20px";
+    tombolTambah.style.padding = "10px 16px";
+    tombolTambah.style.cursor = "pointer";
+
+    section.appendChild(tombolTambah);
+
+    // Form tambah pelatihan
+    const form = document.createElement("div");
+
+    form.style.display = "none";
+    form.style.marginTop = "15px";
+    form.style.padding = "15px";
+    form.style.border = "1px solid #ddd";
+    form.style.borderRadius = "8px";
+
+    const judulForm = document.createElement("h3");
+    judulForm.textContent = "Form Tambah Pelatihan";
+
+    // Pilihan tahun
+    const labelTahun = document.createElement("label");
+    labelTahun.textContent = "Tahun Pelatihan";
+
+    const pilihTahun = document.createElement("select");
+    pilihTahun.style.display = "block";
+    pilihTahun.style.width = "100%";
+    pilihTahun.style.marginBottom = "12px";
+    pilihTahun.style.padding = "10px";
+
+    const pilihanAwal = document.createElement("option");
+    pilihanAwal.value = "";
+    pilihanAwal.textContent = "Pilih Tahun";
+    pilihTahun.appendChild(pilihanAwal);
+
+    for (
+      let tahun = new Date().getFullYear();
+      tahun >= 2022;
+      tahun--
+    ) {
+      const option = document.createElement("option");
+      option.value = tahun;
+      option.textContent = tahun;
+      pilihTahun.appendChild(option);
+    }
+
+    // Kolom pelatihan
+    const labelPelatihan = document.createElement("label");
+    labelPelatihan.textContent = "Uraian Pelatihan";
+
+    const isiPelatihan = document.createElement("textarea");
+    isiPelatihan.placeholder =
+      "Masukkan riwayat pelatihan pegawai...";
+    isiPelatihan.rows = 5;
+    isiPelatihan.style.display = "block";
+    isiPelatihan.style.width = "100%";
+    isiPelatihan.style.padding = "10px";
+    isiPelatihan.style.marginBottom = "12px";
+
+    // Tombol simpan
+    const tombolSimpan = document.createElement("button");
+    tombolSimpan.type = "button";
+    tombolSimpan.textContent = "Simpan Pelatihan";
+
+    // Susun formulir
+    form.appendChild(judulForm);
+    form.appendChild(labelTahun);
+    form.appendChild(pilihTahun);
+    form.appendChild(labelPelatihan);
+    form.appendChild(isiPelatihan);
+    form.appendChild(tombolSimpan);
+
+    section.appendChild(form);
+
+    // Tampilkan/sembunyikan formulir
+    tombolTambah.addEventListener("click", function() {
+      form.style.display =
+        form.style.display === "none" ? "block" : "none";
+    });
+ 
   
 </script>
 
