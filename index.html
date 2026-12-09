@@ -2086,6 +2086,70 @@ async function tampilkanDetailSDMK(idSDMK) {
 
     section.appendChild(form);
 
+    // =========================================
+    // SIMPAN PELATIHAN KE GOOGLE SHEETS
+    // =========================================
+
+    tombolSimpan.addEventListener("click", async function() {
+
+      const tahun = pilihTahun.value;
+      const pelatihan = isiPelatihan.value.trim();
+
+      if (!tahun) {
+        alert("Silakan pilih tahun pelatihan.");
+        return;
+      }
+
+      if (!pelatihan) {
+        alert("Uraian pelatihan tidak boleh kosong.");
+        return;
+      }
+
+      tombolSimpan.disabled = true;
+      tombolSimpan.textContent = "Menyimpan...";
+
+      try {
+
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({
+            idSDMK: idSDMK,
+            tahun: tahun,
+            pelatihan: pelatihan
+          })
+        });
+
+        const hasil = await response.json();
+
+        if (hasil.status !== "success") {
+          throw new Error(
+            hasil.pesan || "Gagal menyimpan pelatihan."
+          );
+        }
+
+        alert("Pelatihan berhasil disimpan!");
+
+        // Muat ulang detail dan riwayat pelatihan
+        tampilkanDetailSDMK(idSDMK);
+
+      } catch (error) {
+
+        console.error(error);
+
+        alert(
+          "Gagal menyimpan pelatihan: " + error.message
+        );
+
+        tombolSimpan.disabled = false;
+        tombolSimpan.textContent = "Simpan Pelatihan";
+
+      }
+
+    });
+
     // Klik tambah
     tombolTambah.addEventListener("click", function() {
 
