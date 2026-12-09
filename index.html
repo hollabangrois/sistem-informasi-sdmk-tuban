@@ -2021,17 +2021,13 @@ async function tampilkanDetailSDMK(idSDMK) {
       tahun >= 2022;
       tahun--
     ) {
-
       const option = document.createElement("option");
-
       option.value = tahun;
       option.textContent = tahun;
-
       pilihTahun.appendChild(option);
-
     }
 
-    // Kolom uraian pelatihan
+    // Kolom pelatihan
     const labelPelatihan = document.createElement("label");
     labelPelatihan.textContent = "Uraian Pelatihan";
 
@@ -2044,7 +2040,7 @@ async function tampilkanDetailSDMK(idSDMK) {
     isiPelatihan.style.display = "block";
     isiPelatihan.style.width = "100%";
     isiPelatihan.style.padding = "10px";
-    isiPelatihan.style.marginBottom = "12px";
+    isiPelatihan.style.marginBottom = "15px";
 
     // Tombol simpan
     const tombolSimpan = document.createElement("button");
@@ -2052,22 +2048,64 @@ async function tampilkanDetailSDMK(idSDMK) {
     tombolSimpan.type = "button";
     tombolSimpan.textContent = "Simpan Pelatihan";
 
+    tombolSimpan.style.width = "100%";
+    tombolSimpan.style.padding = "12px";
+    tombolSimpan.style.backgroundColor = "#198754";
+    tombolSimpan.style.color = "white";
+    tombolSimpan.style.border = "none";
+    tombolSimpan.style.borderRadius = "6px";
+    tombolSimpan.style.fontSize = "15px";
+    tombolSimpan.style.fontWeight = "bold";
+    tombolSimpan.style.cursor = "pointer";
+
+    // Tombol batal
+    const tombolBatal = document.createElement("button");
+
+    tombolBatal.type = "button";
+    tombolBatal.textContent = "Batal";
+
+    tombolBatal.style.width = "100%";
+    tombolBatal.style.padding = "12px";
+    tombolBatal.style.marginTop = "8px";
+    tombolBatal.style.backgroundColor = "#dc3545";
+    tombolBatal.style.color = "white";
+    tombolBatal.style.border = "none";
+    tombolBatal.style.borderRadius = "6px";
+    tombolBatal.style.fontSize = "15px";
+    tombolBatal.style.fontWeight = "bold";
+    tombolBatal.style.cursor = "pointer";
+
+    // Susun formulir
     form.appendChild(judulForm);
     form.appendChild(labelTahun);
     form.appendChild(pilihTahun);
     form.appendChild(labelPelatihan);
     form.appendChild(isiPelatihan);
     form.appendChild(tombolSimpan);
+    form.appendChild(tombolBatal);
 
     section.appendChild(form);
 
-    // Tampilkan atau sembunyikan form
+    // Klik tambah
     tombolTambah.addEventListener("click", function() {
 
-      form.style.display =
-        form.style.display === "none" ? "block" : "none";
+      tombolTambah.style.display = "none";
+      form.style.display = "block";
 
     });
+
+    // Klik batal
+    tombolBatal.addEventListener("click", function() {
+
+      form.style.display = "none";
+      tombolTambah.style.display = "block";
+
+      pilihTahun.value = "";
+      isiPelatihan.value = "";
+
+    });
+
+   
 
     // =========================================
     // TOMBOL CARI PEGAWAI LAIN
