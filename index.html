@@ -2160,15 +2160,33 @@ async function tampilkanDetailSDMK(idSDMK) {
     });
 
     // Klik batal
-    tombolBatal.addEventListener("click", function() {
+    
+tombolBatal.addEventListener("click", function() {
 
-      form.style.display = "none";
-      tombolTambah.style.display = "block";
+  const adaIsian =
+    pilihTahun.value !== "" ||
+    isiPelatihan.value.trim() !== "";
 
-      pilihTahun.value = "";
-      isiPelatihan.value = "";
+  if (adaIsian) {
 
-    });
+    const konfirmasi = confirm(
+      "Apakah Anda yakin ingin membatalkan pengisian pelatihan? Data yang belum disimpan akan hilang."
+    );
+
+    if (!konfirmasi) {
+      return;
+    }
+
+  }
+
+  form.style.display = "none";
+  tombolTambah.style.display = "block";
+
+  pilihTahun.value = "";
+  isiPelatihan.value = "";
+
+});
+
 
    
 
