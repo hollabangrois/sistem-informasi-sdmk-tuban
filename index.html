@@ -2047,6 +2047,201 @@ async function tampilkanDetailSDMK(idSDMK) {
 }
 
 
+// =========================================
+// DASHBOARD SIP
+// =========================================
+
+async function muatDashboardSIP() {
+
+  try {
+
+    const response = await fetch(
+      API_URL + "?action=dashboardSIP"
+    );
+
+    const hasil = await response.json();
+
+    if (hasil.status !== "success") {
+      throw new Error("Gagal mengambil data Dashboard SIP");
+    }
+
+    document.getElementById("totalSDMK").textContent =
+      Number(hasil.totalSDMK).toLocaleString("id-ID");
+
+    document.getElementById("totalFasyankes").textContent =
+      Number(hasil.totalFasyankes).toLocaleString("id-ID");
+
+    document.getElementById("sipAkanBerakhir").textContent =
+      Number(hasil.sipAkanBerakhir).toLocaleString("id-ID");
+
+    document.getElementById("sipBerakhir").textContent =
+      Number(hasil.sipBerakhir).toLocaleString("id-ID");
+
+    const pesanDashboard =
+      document.querySelector("#halaman-dashboard .empty-state");
+
+    if (pesanDashboard) {
+      pesanDashboard.remove();
+    }
+
+  } catch (error) {
+
+    console.error(error);
+
+    document.getElementById("totalSDMK").textContent = "-";
+    document.getElementById("totalFasyankes").textContent = "-";
+    document.getElementById("sipAkanBerakhir").textContent = "-";
+    document.getElementById("sipBerakhir").textContent = "-";
+
+    console.error("Gagal memuat Dashboard SIP:", error);
+
+  }
+
+}
+
+
+// =========================================
+// MONITORING SIP
+// =========================================
+
+async function muatMonitoringSIP() {
+
+  const halamanSIP =
+    document.getElementById("halaman-sip");
+
+  const section =
+    halamanSIP.querySelector(".section");
+
+  section.innerHTML = `
+    <div class="section-title">
+      Monitoring SIP
+    </div>
+
+    <div class="section-subtitle">
+      Monitoring status Surat Izin Praktik SDMK.
+    </div>
+
+    <div id="statusMemuatSIP" class="empty-state">
+      Memuat data Monitoring SIP...
+    </div>
+  `;
+
+  try {
+
+    const response = await fetch(
+      API_URL + "?action=monitoringSIP"
+    );
+
+    const hasil = await response.json();
+
+    if (hasil.status !== "success") {
+      throw new Error(
+        hasil.pesan || "Gagal mengambil data Monitoring SIP"
+      );
+    }
+
+    section.innerHTML = `
+      <div class="section-title">
+        Monitoring SIP
+      </div>
+
+      <div class="section-subtitle">
+        Daftar pegawai berdasarkan masa berlaku SIP.
+      </div>
+
+      <div class="section-subtitle" style="margin-top:15px;">
+        Total data: <strong>${Number(hasil.total).toLocaleString("id-ID")}</strong> pegawai
+      </div>
+
+      <div class="table-wrapper" style="margin-top:15px;">
+        <table id="tabelMonitoringSIP">
+
+          <thead>
+            <tr>
+              <th>Nama Fasyankes</th>
+              <th>Nama Pegawai</th>
+              <th>Jenis Tenaga</th>
+              <th>Nomor SIP</th>
+              <th>Tanggal Terbit</th>
+              <th>Tanggal Berakhir</th>
+              <th>Status SIP</th>
+            </tr>
+          </thead>
+
+          <tbody></tbody>
+
+        </table>
+      </div>
+    `;
+
+    const tbody =
+      document.querySelector("#tabelMonitoringSIP tbody");
+
+    const fragment = document.createDocumentFragment();
+
+    hasil.data.forEach(function(pegawai) {
+
+      const tr = document.createElement("tr");
+
+      const kolomData = [
+        pegawai.namaFasyankes,
+        pegawai.nama,
+        pegawai.jenisTenaga,
+        pegawai.sip,
+        pegawai.tglTerbitSIP,
+        pegawai.tglBerakhirSIP,
+        pegawai.statusSIP
+      ];
+
+      kolomData.forEach(function(nilai) {
+
+        const td = document.createElement("td");
+
+        td.textContent = nilai || "-";
+
+        tr.appendChild(td);
+
+      });
+
+      fragment.appendChild(tr);
+
+    });
+
+    tbody.appendChild(fragment);
+
+    if (hasil.data.length === 0) {
+
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              Tidak ada data SIP.
+            </div>
+          </td>
+        </tr>
+      `;
+
+    }
+
+  } catch (error) {
+
+    console.error(error);
+
+    section.innerHTML = `
+      <div class="section-title">
+        Monitoring SIP
+      </div>
+
+      <div class="empty-state">
+        Gagal memuat data Monitoring SIP.
+        Silakan coba kembali.
+      </div>
+    `;
+
+  }
+
+}
+
 
   
 </script>
