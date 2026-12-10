@@ -2188,33 +2188,86 @@ async function muatMonitoringSIP() {
 
     const fragment = document.createDocumentFragment();
 
-    hasil.data.forEach(function(pegawai) {
+    
+hasil.data.forEach(function(pegawai) {
 
-      const tr = document.createElement("tr");
+  const tr = document.createElement("tr");
 
-      const kolomData = [
-        pegawai.namaFasyankes,
-        pegawai.nama,
-        pegawai.jenisTenaga,
-        pegawai.sip,
-        pegawai.tglTerbitSIP,
-        pegawai.tglBerakhirSIP,
-        pegawai.statusSIP
-      ];
+  // Membaca tanggal berakhir SIP (format dd-MM-yyyy)
+  const bagianTanggal = pegawai.tglBerakhirSIP.split("-");
 
-      kolomData.forEach(function(nilai) {
+  const tanggalSIP = new Date(
+    Number(bagianTanggal[2]),
+    Number(bagianTanggal[1]) - 1,
+    Number(bagianTanggal[0])
+  );
 
-        const td = document.createElement("td");
+  const hariIni = new Date();
+  hariIni.setHours(0, 0, 0, 0);
 
-        td.textContent = nilai || "-";
+  const batasSatuBulan = new Date(hariIni);
+  batasSatuBulan.setMonth(batasSatuBulan.getMonth() + 1);
 
-        tr.appendChild(td);
+  const batasTigaBulan = new Date(hariIni);
+  batasTigaBulan.setMonth(batasTigaBulan.getMonth() + 3);
 
-      });
+  let teksStatus = "Dalam Pemantauan";
+  let warnaStatus = "#e5e7eb";
+  let warnaTeks = "#374151";
 
-      fragment.appendChild(tr);
+  if (tanggalSIP <= batasSatuBulan) {
 
-    });
+    teksStatus = "Segera Perpanjang";
+    warnaStatus = "#fee2e2";
+    warnaTeks = "#b91c1c";
+
+  } else if (tanggalSIP <= batasTigaBulan) {
+
+    teksStatus = "Persiapan Perpanjangan";
+    warnaStatus = "#ffedd5";
+    warnaTeks = "#c2410c";
+
+  }
+
+  const kolomData = [
+    pegawai.namaFasyankes,
+    pegawai.nama,
+    pegawai.jenisTenaga,
+    pegawai.sip,
+    pegawai.tglTerbitSIP,
+    pegawai.tglBerakhirSIP
+  ];
+
+  kolomData.forEach(function(nilai) {
+
+    const td = document.createElement("td");
+    td.textContent = nilai || "-";
+    tr.appendChild(td);
+
+  });
+
+  // Kolom status SIP
+  const tdStatus = document.createElement("td");
+
+  const labelStatus = document.createElement("span");
+
+  labelStatus.textContent = teksStatus;
+
+  labelStatus.style.backgroundColor = warnaStatus;
+  labelStatus.style.color = warnaTeks;
+  labelStatus.style.padding = "6px 10px";
+  labelStatus.style.borderRadius = "6px";
+  labelStatus.style.fontSize = "12px";
+  labelStatus.style.fontWeight = "600";
+  labelStatus.style.whiteSpace = "nowrap";
+
+  tdStatus.appendChild(labelStatus);
+  tr.appendChild(tdStatus);
+
+  fragment.appendChild(tr);
+
+});
+
 
     tbody.appendChild(fragment);
 
