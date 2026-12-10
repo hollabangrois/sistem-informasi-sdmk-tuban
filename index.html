@@ -1885,14 +1885,7 @@ headerDetail.style.marginBottom = "15px";
 
 async function tampilkanDetailSDMK(idSDMK) {
 
-  const tempatDetail =
-    document.getElementById("detailPegawaiSDMK");
-
-  const kolomCari =
-    document.getElementById("cariNamaSDMK");
-
-  const hasilPencarian =
-    document.getElementById("hasilPencarianSDMK");
+  const tempatDetail = document.getElementById("detailPegawaiSDMK");
 
   tempatDetail.innerHTML = "Memuat data pegawai...";
 
@@ -1907,34 +1900,48 @@ async function tampilkanDetailSDMK(idSDMK) {
     const hasil = await response.json();
 
     if (hasil.status !== "success") {
-      throw new Error(
-        hasil.pesan || "Gagal mengambil detail pegawai"
-      );
+      throw new Error(hasil.pesan || "Gagal mengambil detail pegawai");
     }
 
     const pegawai = hasil.data;
     const kompetensi = pegawai.KOMPETENSI || [];
 
-    // Sembunyikan kolom dan hasil pencarian
-    kolomCari.style.display = "none";
-    hasilPencarian.style.display = "none";
-
-    // Kosongkan hasil pencarian
-    hasilPencarian.innerHTML = "";
-
-    // Kosongkan detail sebelumnya
     tempatDetail.innerHTML = "";
 
     const section = document.createElement("div");
     section.className = "section";
     section.style.marginTop = "20px";
 
-    // Judul detail
+    // =========================================
+    // HEADER DETAIL DAN TOMBOL
+    // =========================================
+
+    const headerDetail = document.createElement("div");
+
+    headerDetail.style.display = "flex";
+    headerDetail.style.justifyContent = "space-between";
+    headerDetail.style.alignItems = "center";
+    headerDetail.style.flexWrap = "wrap";
+    headerDetail.style.gap = "10px";
+    headerDetail.style.marginBottom = "15px";
+
     const judul = document.createElement("h3");
     judul.textContent = "Detail Pegawai";
-    section.appendChild(judul);
 
-    // Identitas pegawai
+    const barisTombol = document.createElement("div");
+    barisTombol.style.display = "flex";
+    barisTombol.style.gap = "8px";
+    barisTombol.style.flexWrap = "wrap";
+
+    headerDetail.appendChild(judul);
+    headerDetail.appendChild(barisTombol);
+
+    section.appendChild(headerDetail);
+
+    // =========================================
+    // IDENTITAS PEGAWAI
+    // =========================================
+
     const identitas = [
       ["Nama", pegawai.NAMA],
       ["NIP", pegawai.NIP],
@@ -1951,26 +1958,85 @@ async function tampilkanDetailSDMK(idSDMK) {
       strong.textContent = label + ": ";
 
       p.appendChild(strong);
-      p.appendChild(
-        document.createTextNode(nilai || "-")
-      );
+      p.appendChild(document.createTextNode(nilai || "-"));
 
       section.appendChild(p);
 
     });
 
-    // Riwayat pengembangan kompetensi
-    const judulKompetensi =
-      document.createElement("h3");
+    // =========================================
+    // TOMBOL TAMBAH PELATIHAN
+    // =========================================
 
-    judulKompetensi.textContent =
-      "Riwayat Pengembangan Kompetensi";
+    const tombolTambah = document.createElement("button");
 
+    tombolTambah.textContent = "+ Tambah Pelatihan";
+    tombolTambah.style.background = "#198754";
+    tombolTambah.style.color = "white";
+    tombolTambah.style.border = "none";
+    tombolTambah.style.padding = "9px 14px";
+    tombolTambah.style.borderRadius = "6px";
+    tombolTambah.style.cursor = "pointer";
+
+    barisTombol.appendChild(tombolTambah);
+
+    // =========================================
+    // TOMBOL CARI PEGAWAI LAIN
+    // =========================================
+
+    const tombolCariLain = document.createElement("button");
+
+    tombolCariLain.textContent = "Cari Pegawai Lain";
+    tombolCariLain.style.background = "#6c757d";
+    tombolCariLain.style.color = "white";
+    tombolCariLain.style.border = "none";
+    tombolCariLain.style.padding = "9px 14px";
+    tombolCariLain.style.borderRadius = "6px";
+    tombolCariLain.style.cursor = "pointer";
+
+    barisTombol.appendChild(tombolCariLain);
+
+    tombolCariLain.addEventListener("click", () => {
+
+      tempatDetail.innerHTML = "";
+
+      const kolomCari = document.getElementById("kolomCariSDMK");
+      const hasilPencarian = document.getElementById("hasilPencarianSDMK");
+      const inputCari = document.getElementById("cariNamaSDMK");
+
+      if (kolomCari) kolomCari.style.display = "";
+      if (hasilPencarian) hasilPencarian.style.display = "";
+
+      if (inputCari) {
+        inputCari.value = "";
+        inputCari.focus();
+      }
+
+    });
+
+    // =========================================
+    // RIWAYAT PENGEMBANGAN KOMPETENSI
+    // =========================================
+
+    const judulKompetensi = document.createElement("h3");
+
+    judulKompetensi.textContent = "Riwayat Pengembangan Kompetensi";
     judulKompetensi.style.marginTop = "20px";
 
     section.appendChild(judulKompetensi);
 
-    if (kompetensi.length === 0) {
+    // Urutkan berdasarkan ID, bukan tahun pelatihan
+    const kompetensiTerbaru = [...kompetensi]
+      .sort((a, b) =>
+        String(b.ID_KOMPETENSI).localeCompare(
+          String(a.ID_KOMPETENSI),
+          undefined,
+          { numeric: true }
+        )
+      )
+      .slice(0, 10);
+
+    if (kompetensiTerbaru.length === 0) {
 
       const pesan = document.createElement("p");
 
@@ -1981,7 +2047,7 @@ async function tampilkanDetailSDMK(idSDMK) {
 
     } else {
 
-      kompetensi.forEach(item => {
+      kompetensiTerbaru.forEach(item => {
 
         const kartu = document.createElement("div");
 
@@ -2008,21 +2074,9 @@ async function tampilkanDetailSDMK(idSDMK) {
     }
 
     // =========================================
-    // TOMBOL TAMBAH PELATIHAN
+    // FORM TAMBAH PELATIHAN
     // =========================================
 
-    const tombolTambah =
-      document.createElement("button");
-
-    tombolTambah.type = "button";
-    tombolTambah.textContent = "+ Tambah Pelatihan";
-    tombolTambah.style.marginTop = "20px";
-    tombolTambah.style.padding = "10px 16px";
-    tombolTambah.style.cursor = "pointer";
-
-    section.appendChild(tombolTambah);
-
-    // Form tambah pelatihan
     const form = document.createElement("div");
 
     form.style.display = "none";
@@ -2031,114 +2085,110 @@ async function tampilkanDetailSDMK(idSDMK) {
     form.style.border = "1px solid #ddd";
     form.style.borderRadius = "8px";
 
-    const judulForm = document.createElement("h3");
-    judulForm.textContent = "Form Tambah Pelatihan";
-
-    // Pilihan tahun
     const labelTahun = document.createElement("label");
     labelTahun.textContent = "Tahun Pelatihan";
 
     const pilihTahun = document.createElement("select");
-
     pilihTahun.style.display = "block";
     pilihTahun.style.width = "100%";
-    pilihTahun.style.marginBottom = "12px";
     pilihTahun.style.padding = "10px";
+    pilihTahun.style.margin = "8px 0 15px";
 
-    const pilihanAwal = document.createElement("option");
-    pilihanAwal.value = "";
-    pilihanAwal.textContent = "Pilih Tahun";
+    const opsiAwal = document.createElement("option");
+    opsiAwal.value = "";
+    opsiAwal.textContent = "Pilih Tahun";
+    pilihTahun.appendChild(opsiAwal);
 
-    pilihTahun.appendChild(pilihanAwal);
+    for (let tahun = new Date().getFullYear(); tahun >= 2022; tahun--) {
 
-    for (
-      let tahun = new Date().getFullYear();
-      tahun >= 2022;
-      tahun--
-    ) {
-      const option = document.createElement("option");
-      option.value = tahun;
-      option.textContent = tahun;
-      pilihTahun.appendChild(option);
+      const opsi = document.createElement("option");
+      opsi.value = tahun;
+      opsi.textContent = tahun;
+
+      pilihTahun.appendChild(opsi);
+
     }
 
-    // Kolom pelatihan
     const labelPelatihan = document.createElement("label");
-    labelPelatihan.textContent = "Uraian Pelatihan";
+    labelPelatihan.textContent = "Nama / Jenis Pelatihan";
 
-    const isiPelatihan = document.createElement("textarea");
+    const inputPelatihan = document.createElement("textarea");
+    inputPelatihan.placeholder = "Masukkan nama atau jenis pelatihan...";
+    inputPelatihan.rows = 5;
+    inputPelatihan.style.display = "block";
+    inputPelatihan.style.width = "100%";
+    inputPelatihan.style.padding = "10px";
+    inputPelatihan.style.margin = "8px 0 15px";
+    inputPelatihan.style.boxSizing = "border-box";
 
-    isiPelatihan.placeholder =
-      "Masukkan riwayat pelatihan pegawai...";
-
-    isiPelatihan.rows = 5;
-    isiPelatihan.style.display = "block";
-    isiPelatihan.style.width = "100%";
-    isiPelatihan.style.padding = "10px";
-    isiPelatihan.style.marginBottom = "15px";
-
-    // Tombol simpan
     const tombolSimpan = document.createElement("button");
-
-    tombolSimpan.type = "button";
-    tombolSimpan.textContent = "Simpan Pelatihan";
-
-    tombolSimpan.style.width = "100%";
-    tombolSimpan.style.padding = "12px";
-    tombolSimpan.style.backgroundColor = "#198754";
+    tombolSimpan.textContent = "Simpan";
+    tombolSimpan.style.background = "#198754";
     tombolSimpan.style.color = "white";
     tombolSimpan.style.border = "none";
+    tombolSimpan.style.padding = "9px 16px";
     tombolSimpan.style.borderRadius = "6px";
-    tombolSimpan.style.fontSize = "15px";
-    tombolSimpan.style.fontWeight = "bold";
     tombolSimpan.style.cursor = "pointer";
 
-    // Tombol batal
     const tombolBatal = document.createElement("button");
-
-    tombolBatal.type = "button";
     tombolBatal.textContent = "Batal";
-
-    tombolBatal.style.width = "100%";
-    tombolBatal.style.padding = "12px";
-    tombolBatal.style.marginTop = "8px";
-    tombolBatal.style.backgroundColor = "#dc3545";
+    tombolBatal.style.background = "#dc3545";
     tombolBatal.style.color = "white";
     tombolBatal.style.border = "none";
+    tombolBatal.style.padding = "9px 16px";
     tombolBatal.style.borderRadius = "6px";
-    tombolBatal.style.fontSize = "15px";
-    tombolBatal.style.fontWeight = "bold";
     tombolBatal.style.cursor = "pointer";
+    tombolBatal.style.marginLeft = "8px";
 
-    // Susun formulir
-    form.appendChild(judulForm);
     form.appendChild(labelTahun);
     form.appendChild(pilihTahun);
     form.appendChild(labelPelatihan);
-    form.appendChild(isiPelatihan);
+    form.appendChild(inputPelatihan);
     form.appendChild(tombolSimpan);
     form.appendChild(tombolBatal);
 
     section.appendChild(form);
 
-    // =========================================
-    // SIMPAN PELATIHAN KE GOOGLE SHEETS
-    // =========================================
+    // Buka form
+    tombolTambah.addEventListener("click", () => {
 
-    tombolSimpan.addEventListener("click", async function() {
+      form.style.display = "block";
+      tombolTambah.style.display = "none";
+
+    });
+
+    // Batal tambah pelatihan
+    tombolBatal.addEventListener("click", () => {
+
+      if (pilihTahun.value || inputPelatihan.value.trim()) {
+
+        const yakin = confirm(
+          "Batalkan pengisian pelatihan?"
+        );
+
+        if (!yakin) return;
+
+      }
+
+      pilihTahun.value = "";
+      inputPelatihan.value = "";
+
+      form.style.display = "none";
+      tombolTambah.style.display = "";
+
+    });
+
+    // Simpan pelatihan
+    tombolSimpan.addEventListener("click", async () => {
 
       const tahun = pilihTahun.value;
-      const pelatihan = isiPelatihan.value.trim();
+      const pelatihan = inputPelatihan.value.trim();
 
-      if (!tahun) {
-        alert("Silakan pilih tahun pelatihan.");
-        return;
-      }
-    
+      if (!tahun || !pelatihan) {
 
-      if (!pelatihan) {
-        alert("Uraian pelatihan tidak boleh kosong.");
+        alert("Tahun dan nama pelatihan wajib diisi.");
         return;
+
       }
 
       tombolSimpan.disabled = true;
@@ -2146,7 +2196,7 @@ async function tampilkanDetailSDMK(idSDMK) {
 
       try {
 
-        const response = await fetch(API_URL, {
+        const simpan = await fetch(API_URL, {
           method: "POST",
           headers: {
             "Content-Type": "text/plain;charset=utf-8"
@@ -2158,69 +2208,55 @@ async function tampilkanDetailSDMK(idSDMK) {
           })
         });
 
-        const hasil = await response.json();
+        const hasilSimpan = await simpan.json();
 
-        if (hasil.status !== "success") {
+        if (hasilSimpan.status !== "success") {
           throw new Error(
-            hasil.pesan || "Gagal menyimpan pelatihan."
+            hasilSimpan.pesan || "Gagal menyimpan pelatihan"
           );
         }
 
-        alert("Pelatihan berhasil disimpan!");
+        alert("Pelatihan berhasil disimpan.");
 
-        // Muat ulang detail dan riwayat pelatihan
         tampilkanDetailSDMK(idSDMK);
 
       } catch (error) {
 
         console.error(error);
-
-        alert(
-          "Gagal menyimpan pelatihan: " + error.message
-        );
+        alert(error.message || "Terjadi kesalahan saat menyimpan.");
 
         tombolSimpan.disabled = false;
-        tombolSimpan.textContent = "Simpan Pelatihan";
+        tombolSimpan.textContent = "Simpan";
 
       }
 
     });
 
-    // Klik tambah
-    tombolTambah.addEventListener("click", function() {
+    tempatDetail.appendChild(section);
 
-      tombolTambah.style.display = "none";
-      form.style.display = "block";
+    // Sembunyikan pencarian setelah detail dibuka
+    const kolomCari = document.getElementById("kolomCariSDMK");
+    const hasilPencarian = document.getElementById("hasilPencarianSDMK");
 
-    });
+    if (kolomCari) kolomCari.style.display = "none";
 
-    // Klik batal
-    
-tombolBatal.addEventListener("click", function() {
-
-  const adaIsian =
-    pilihTahun.value !== "" ||
-    isiPelatihan.value.trim() !== "";
-
-  if (adaIsian) {
-
-    const konfirmasi = confirm(
-      "Apakah Anda yakin ingin membatalkan pengisian pelatihan? Data yang belum disimpan akan hilang."
-    );
-
-    if (!konfirmasi) {
-      return;
+    if (hasilPencarian) {
+      hasilPencarian.style.display = "none";
+      hasilPencarian.innerHTML = "";
     }
+
+  } catch (error) {
+
+    console.error(error);
+
+    tempatDetail.innerHTML =
+      "<p>Gagal menampilkan detail pegawai.</p>";
 
   }
 
-  form.style.display = "none";
-  tombolTambah.style.display = "block";
+}
 
-  pilihTahun.value = "";
-  isiPelatihan.value = "";
 
-});
 
 
    
