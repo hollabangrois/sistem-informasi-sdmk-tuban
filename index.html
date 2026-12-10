@@ -2320,6 +2320,191 @@ hasil.data.forEach(function(pegawai) {
 
 }
 
+// =========================================
+// EXPORT MONITORING SIP KE EXCEL
+// =========================================
+
+function exportMonitoringSIPExcel() {
+
+  const tabel = document.getElementById("tabelMonitoringSIP");
+
+  if (!tabel) {
+    alert("Tabel Monitoring SIP tidak ditemukan.");
+    return;
+  }
+
+  if (typeof XLSX === "undefined") {
+    alert("Pustaka Excel belum berhasil dimuat.");
+    return;
+  }
+
+  const headers = Array.from(
+    tabel.querySelectorAll("thead th")
+  ).map(th => th.innerText.trim());
+
+  const rows = Array.from(
+    tabel.querySelectorAll("tbody tr")
+  ).map(tr =>
+    Array.from(tr.querySelectorAll("td")).map(td =>
+      td.innerText.trim()
+    )
+  );
+
+  const dataExcel = [
+    ["LAPORAN MONITORING SIP SDMK"],
+    ["DINAS KESEHATAN KABUPATEN TUBAN"],
+    ["Tanggal Cetak: " + new Date().toLocaleDateString("id-ID")],
+    [],
+    headers,
+    ...rows
+  ];
+
+  const worksheet = XLSX.utils.aoa_to_sheet(dataExcel);
+
+  worksheet["!cols"] = [
+    { wch: 25 },
+    { wch: 30 },
+    { wch: 22 },
+    { wch: 22 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 25 }
+  ];
+
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    "Monitoring SIP"
+  );
+
+  const tanggal = new Date();
+  const namaFile =
+    "Monitoring_SIP_" +
+    tanggal.getFullYear() +
+    "-" +
+    String(tanggal.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(tanggal.getDate()).padStart(2, "0") +
+    ".xlsx";
+
+  XLSX.writeFile(workbook, namaFile);
+
+}
+
+
+// =========================================
+// CETAK / SIMPAN MONITORING SIP KE PDF
+// =========================================
+
+function cetakMonitoringSIPPDF() {
+
+  const tabel = document.getElementById("tabelMonitoringSIP");
+
+  if (!tabel) {
+    alert("Tabel Monitoring SIP tidak ditemukan.");
+    return;
+  }
+
+  const jendelaCetak = window.open("", "_blank");
+
+  if (!jendelaCetak) {
+    alert("Pop-up diblokir browser. Izinkan pop-up untuk website ini.");
+    return;
+  }
+
+  const tabelHTML = tabel.outerHTML;
+
+  jendelaCetak.document.write(`
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+
+      <meta charset="UTF-8">
+
+      <title>Laporan Monitoring SIP</title>
+
+      <style>
+
+        @page {
+          size: A4 landscape;
+          margin: 12mm;
+        }
+
+        body {
+          font-family: Arial, sans-serif;
+          color: #222;
+          font-size: 10px;
+        }
+
+        h2, p {
+          text-align: center;
+          margin: 5px 0;
+        }
+
+        .tanggal {
+          text-align: right;
+          margin-top: 20px;
+          margin-bottom: 10px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 15px;
+        }
+
+        th {
+          background: #1e3a5f !important;
+          color: white !important;
+          padding: 8px;
+          border: 1px solid #999;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        td {
+          padding: 7px;
+          border: 1px solid #999;
+          vertical-align: top;
+        }
+
+        span {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+      </style>
+
+    </head>
+
+    <body>
+
+      <h2>LAPORAN MONITORING SIP SDMK</h2>
+
+      <p>DINAS KESEHATAN KABUPATEN TUBAN</p>
+
+      <div class="tanggal">
+        Tanggal Cetak:
+        ${new Date().toLocaleDateString("id-ID")}
+      </div>
+
+      ${tabelHTML}
+
+    </body>
+    </html>
+  `);
+
+  jendelaCetak.document.close();
+
+  jendelaCetak.onload = function() {
+    jendelaCetak.focus();
+    jendelaCetak.print();
+  };
+
+}
+
 
   
 </script>
