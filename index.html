@@ -2379,6 +2379,69 @@ async function muatMonitoringSIP() {
 
       </div>
 
+
+<!-- FILTER MONITORING SIP -->
+
+<div style="
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+  gap:15px;
+  margin-top:20px;
+  margin-bottom:15px;
+">
+
+  <div>
+    <label style="
+      display:block;
+      font-size:13px;
+      font-weight:600;
+      margin-bottom:7px;
+    ">
+      Filter Fasyankes
+    </label>
+
+    <select id="filterFasyankesSIP" style="
+      width:100%;
+      padding:11px;
+      border:1px solid #d1d5db;
+      border-radius:7px;
+      background:white;
+    ">
+      <option value="">Semua Fasyankes</option>
+    </select>
+  </div>
+
+  <div>
+    <label style="
+      display:block;
+      font-size:13px;
+      font-weight:600;
+      margin-bottom:7px;
+    ">
+      Filter Jenis Tenaga
+    </label>
+
+    <select id="filterJenisTenagaSIP" style="
+      width:100%;
+      padding:11px;
+      border:1px solid #d1d5db;
+      border-radius:7px;
+      background:white;
+    ">
+      <option value="">Semua Jenis Tenaga</option>
+    </select>
+  </div>
+
+</div>
+
+<div id="hasilFilterSIP" style="
+  font-size:13px;
+  color:#64748b;
+  margin-bottom:12px;
+">
+  Menampilkan seluruh data.
+</div>
+
       <!-- TABEL MONITORING SIP -->
 
       <div class="table-wrapper" style="margin-top:15px;">
@@ -2418,6 +2481,11 @@ async function muatMonitoringSIP() {
     hasil.data.forEach(function(pegawai) {
 
       const tr = document.createElement("tr");
+      tr.dataset.fasyankes =
+        pegawai.namaFasyankes || "";
+
+      tr.dataset.jenisTenaga =
+        pegawai.jenisTenaga || "";
 
       const bagianTanggal =
         pegawai.tglBerakhirSIP.split("-");
@@ -2506,6 +2574,152 @@ async function muatMonitoringSIP() {
 
     }
 
+// =====================================
+// FILTER FASYANKES DAN JENIS TENAGA
+// =====================================
+
+const selectFasyankes =
+  document.getElementById("filterFasyankesSIP");
+
+const selectJenisTenaga =
+  document.getElementById("filterJenisTenagaSIP");
+
+const hasilFilter =
+  document.getElementById("hasilFilterSIP");
+
+// Membuat pilihan fasyankes
+const daftarFasyankes = [
+  ...new Set(
+    hasil.data
+      .map(p => p.namaFasyankes)
+      .filter(Boolean)
+  )
+].sort();
+
+daftarFasyankes.forEach(function(nama) {
+
+  const option = document.createElement("option");
+
+  option.value = nama;
+  option.textContent = nama;
+
+  selectFasyankes.appendChild(option);
+
+});
+
+// Membuat pilihan jenis tenaga
+const daftarJenisTenaga = [
+  ...new Set(
+    hasil.data
+      .map(p => p.jenisTenaga)
+      .filter(Boolean)
+  )
+].sort();
+
+daftarJenisTenaga.forEach(function(jenis) {
+
+  const option = document.createElement("option");
+
+  option.value = jenis;
+  option.textContent = jenis;
+
+  selectJenisTenaga.appendChild(option);
+
+});
+
+// Fungsi menjalankan filter
+function jalankanFilterSIP() {
+
+  const fasyankesDipilih =
+    selectFasyankes.value;
+
+  const jenisDipilih =
+    selectJenisTenaga.value;
+
+  const semuaBaris =
+    tbody.querySelectorAll("tr[data-fasyankes]");
+
+  let jumlahTampil = 0;
+
+  semuaBaris.forEach(function(baris) {
+
+    const cocokFasyankes =
+      !fasyankesDipilih ||
+      baris.dataset.fasyankes === fasyankesDipilih;
+
+    const cocokJenis =
+      !jenisDipilih ||
+      baris.dataset.jenisTenaga === jenisDipilih;
+
+    if (cocokFasyankes && cocokJenis) {
+
+      baris.style.display = "";
+
+      jumlahTampil++;
+
+    } else {
+
+      baris.style.display = "none";
+
+    }
+
+  });
+
+  hasilFilter.textContent =
+    "Menampilkan " +
+    jumlahTampil.toLocaleString("id-ID") +
+    " dari " +
+    hasil.data.length.toLocaleString("id-ID") +
+    " pegawai.";
+
+  // Pesan jika tidak ada hasil
+  let barisKosong =
+    document.getElementById("barisFilterKosongSIP");
+
+  if (jumlahTampil === 0) {
+
+    if (!barisKosong) {
+
+      barisKosong =
+        document.createElement("tr");
+
+      barisKosong.id =
+        "barisFilterKosongSIP";
+
+      barisKosong.innerHTML = `
+        <td colspan="7" style="text-align:center;padding:25px;">
+          Tidak ditemukan data sesuai filter.
+        </td>
+      `;
+
+      tbody.appendChild(barisKosong);
+
+    }
+
+    barisKosong.style.display = "";
+
+  } else if (barisKosong) {
+
+    barisKosong.style.display = "none";
+
+  }
+
+}
+
+// Jalankan ketika pilihan berubah
+selectFasyankes.addEventListener(
+  "change",
+  jalankanFilterSIP
+);
+
+selectJenisTenaga.addEventListener(
+  "change",
+  jalankanFilterSIP
+);
+
+jalankanFilterSIP();
+
+    
   } catch (error) {
 
     console.error(error);
