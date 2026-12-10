@@ -879,7 +879,14 @@
       });
 
     tombol.classList.add("active");
+// Muat data sesuai halaman yang dibuka
+if (nama === "dashboard") {
+  muatDashboardSIP();
+}
 
+if (nama === "sip") {
+  muatMonitoringSIP();
+}
   }
 
 
@@ -986,6 +993,8 @@
 
   // Jalankan saat halaman dibuka
   muatDaftarFasyankes();
+
+  muatDashboardSIP();
 
   // =========================================
   // LAPORAN PUBLIK
