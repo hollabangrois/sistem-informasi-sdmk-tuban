@@ -2168,7 +2168,17 @@ daftarJenisFasyankes.forEach(function(jenis) {
 
 let daftarCapaian = "";
 
-hasil.capaianPelatihan.forEach(function(item) {
+const jenisTerpilih =
+  document.getElementById("pilihJenisFasyankes")?.value || "SEMUA";
+
+const dataCapaianTersaring = hasil.capaianPelatihan.filter(function(item) {
+
+  return jenisTerpilih === "SEMUA" ||
+         item.jenisFasyankes === jenisTerpilih;
+
+});
+
+dataCapaianTersaring.forEach(function(item) {
 
       const persentase = Math.max(
         0,
