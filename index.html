@@ -2352,11 +2352,14 @@ dataCapaianTersaring.forEach(function(item) {
 
       </div>
 
-      <div style="
-        display:grid;
-        grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
-        gap:13px;
-      ">
+      <div id="daftarKartuCapaian" style="
+  display:grid;
+  width:100%;
+  box-sizing:border-box;
+  grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+  gap:13px;
+  align-items:start;
+">
 
         ${daftarCapaian || `
           <div class="empty-state">
