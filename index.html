@@ -581,6 +581,20 @@
 
 
       <div class="section">
+      
+      <!-- CAPAIAN PELATIHAN SDMK -->
+
+      <div class="section" style="margin-top:25px;">
+
+        <div id="wadahCapaianPelatihan">
+
+          <div class="empty-state">
+            Memuat capaian pelatihan SDMK...
+          </div>
+
+        </div>
+
+      </div>
 
         <div class="section-header">
 
@@ -2060,12 +2074,15 @@ async function tampilkanDetailSDMK(idSDMK) {
 // DASHBOARD SIP
 // =========================================
 
-async function muatDashboardSIP() {
+
+async function muatDashboardSIP(tahunDipilih = new Date().getFullYear()) {
 
   try {
 
     const response = await fetch(
-      API_URL + "?action=dashboardSIP"
+      API_URL +
+      "?action=dashboardSIP&tahun=" +
+      encodeURIComponent(tahunDipilih)
     );
 
     const hasil = await response.json();
@@ -2073,6 +2090,10 @@ async function muatDashboardSIP() {
     if (hasil.status !== "success") {
       throw new Error("Gagal mengambil data Dashboard SIP");
     }
+
+    // =====================================
+    // MEMPERBARUI 4 KARTU DASHBOARD
+    // =====================================
 
     document.getElementById("totalSDMK").textContent =
       Number(hasil.totalSDMK).toLocaleString("id-ID");
@@ -2086,6 +2107,10 @@ async function muatDashboardSIP() {
     document.getElementById("sipBerakhir").textContent =
       Number(hasil.sipBerakhir).toLocaleString("id-ID");
 
+    // =====================================
+    // MENGHAPUS PESAN KOSONG
+    // =====================================
+
     const pesanDashboard =
       document.querySelector("#halaman-dashboard .empty-state");
 
@@ -2093,20 +2118,216 @@ async function muatDashboardSIP() {
       pesanDashboard.remove();
     }
 
+    // =====================================
+    // MENAMPILKAN CAPAIAN PELATIHAN
+    // =====================================
+
+    const wadahCapaian =
+      document.getElementById("wadahCapaianPelatihan");
+
+    if (!wadahCapaian) {
+      console.error("Wadah capaian pelatihan belum tersedia.");
+      return;
+    }
+
+    const tahunSekarang = new Date().getFullYear();
+
+    let pilihanTahun = "";
+
+    for (let tahun = 2025; tahun <= tahunSekarang; tahun++) {
+
+      pilihanTahun += `
+        <option value="${tahun}" ${tahun === Number(hasil.tahun) ? "selected" : ""}>
+          ${tahun}
+        </option>
+      `;
+
+    }
+
+    let daftarCapaian = "";
+
+    hasil.capaianPelatihan.forEach(function(item) {
+
+      const persentase = Math.max(
+        0,
+        Math.min(100, Number(item.persentase) || 0)
+      );
+
+      daftarCapaian += `
+
+        <div style="
+          padding:16px;
+          border:1px solid #e5e7eb;
+          border-radius:9px;
+          background:white;
+        ">
+
+          <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            margin-bottom:10px;
+            flex-wrap:wrap;
+          ">
+
+            <div style="
+              font-weight:600;
+              color:#1e293b;
+            ">
+              ${item.namaFasyankes}
+            </div>
+
+            <div style="
+              font-size:14px;
+              font-weight:700;
+              color:#2563eb;
+            ">
+              ${persentase}%
+            </div>
+
+          </div>
+
+          <div style="
+            height:9px;
+            background:#e5e7eb;
+            border-radius:20px;
+            overflow:hidden;
+          ">
+
+            <div style="
+              width:${persentase}%;
+              height:100%;
+              background:#2563eb;
+              border-radius:20px;
+            "></div>
+
+          </div>
+
+          <div style="
+            display:flex;
+            justify-content:space-between;
+            gap:10px;
+            margin-top:9px;
+            font-size:12px;
+            color:#64748b;
+            flex-wrap:wrap;
+          ">
+
+            <span>
+              Sudah: ${Number(item.sudahPelatihan).toLocaleString("id-ID")}
+            </span>
+
+            <span>
+              Belum: ${Number(item.belumPelatihan).toLocaleString("id-ID")}
+            </span>
+
+            <span>
+              Total: ${Number(item.totalPegawai).toLocaleString("id-ID")}
+            </span>
+
+          </div>
+
+        </div>
+
+      `;
+
+    });
+
+    wadahCapaian.innerHTML = `
+
+      <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:15px;
+        flex-wrap:wrap;
+        margin-bottom:20px;
+      ">
+
+        <div>
+          <div style="
+            font-size:18px;
+            font-weight:700;
+            color:#1e293b;
+          ">
+            Capaian Pelatihan SDMK
+          </div>
+
+          <div style="
+            font-size:13px;
+            color:#64748b;
+            margin-top:5px;
+          ">
+            Persentase pegawai yang telah mengikuti pelatihan per fasyankes.
+          </div>
+        </div>
+
+        <div>
+
+          <label for="pilihTahunCapaian" style="
+            display:block;
+            font-size:12px;
+            font-weight:600;
+            margin-bottom:6px;
+          ">
+            Pilih Tahun
+          </label>
+
+          <select id="pilihTahunCapaian" style="
+            padding:9px 12px;
+            border:1px solid #d1d5db;
+            border-radius:7px;
+            background:white;
+            min-width:110px;
+          ">
+            ${pilihanTahun}
+          </select>
+
+        </div>
+
+      </div>
+
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+        gap:13px;
+      ">
+
+        ${daftarCapaian || `
+          <div class="empty-state">
+            Belum ada data fasyankes.
+          </div>
+        `}
+
+      </div>
+
+    `;
+
+    // =====================================
+    // EVENT PILIHAN TAHUN
+    // =====================================
+
+    document.getElementById("pilihTahunCapaian")
+      .addEventListener("change", function() {
+
+        muatDashboardSIP(Number(this.value));
+
+      });
+
   } catch (error) {
 
-    console.error(error);
+    console.error("Gagal memuat Dashboard SIP:", error);
 
     document.getElementById("totalSDMK").textContent = "-";
     document.getElementById("totalFasyankes").textContent = "-";
     document.getElementById("sipAkanBerakhir").textContent = "-";
     document.getElementById("sipBerakhir").textContent = "-";
 
-    console.error("Gagal memuat Dashboard SIP:", error);
-
   }
 
 }
+
 
 
 // =========================================
