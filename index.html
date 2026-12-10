@@ -2112,7 +2112,7 @@ async function muatDashboardSIP() {
 // =========================================
 // MONITORING SIP
 // =========================================
-
+  
 async function muatMonitoringSIP() {
 
   const halamanSIP =
@@ -2130,7 +2130,7 @@ async function muatMonitoringSIP() {
       Monitoring status Surat Izin Praktik SDMK.
     </div>
 
-    <div id="statusMemuatSIP" class="empty-state">
+    <div class="empty-state">
       Memuat data Monitoring SIP...
     </div>
   `;
@@ -2149,7 +2149,60 @@ async function muatMonitoringSIP() {
       );
     }
 
+    // =====================================
+    // PERHITUNGAN RINGKASAN SIP
+    // =====================================
+
+    const hariIni = new Date();
+    hariIni.setHours(0, 0, 0, 0);
+
+    const batasSatuBulan = new Date(hariIni);
+    batasSatuBulan.setMonth(
+      batasSatuBulan.getMonth() + 1
+    );
+
+    const batasTigaBulan = new Date(hariIni);
+    batasTigaBulan.setMonth(
+      batasTigaBulan.getMonth() + 3
+    );
+
+    let jumlahSatuBulan = 0;
+    let jumlahTigaBulan = 0;
+    let jumlahEnamBulan = 0;
+
+    hasil.data.forEach(function(pegawai) {
+
+      const bagianTanggal =
+        pegawai.tglBerakhirSIP.split("-");
+
+      const tanggalSIP = new Date(
+        Number(bagianTanggal[2]),
+        Number(bagianTanggal[1]) - 1,
+        Number(bagianTanggal[0])
+      );
+
+      if (tanggalSIP <= batasSatuBulan) {
+
+        jumlahSatuBulan++;
+
+      } else if (tanggalSIP <= batasTigaBulan) {
+
+        jumlahTigaBulan++;
+
+      } else {
+
+        jumlahEnamBulan++;
+
+      }
+
+    });
+
+    // =====================================
+    // TAMPILAN HALAMAN MONITORING SIP
+    // =====================================
+
     section.innerHTML = `
+
       <div class="section-title">
         Monitoring SIP
       </div>
@@ -2159,26 +2212,177 @@ async function muatMonitoringSIP() {
       </div>
 
       <div class="section-subtitle" style="margin-top:15px;">
-        Total data: <strong>${Number(hasil.total).toLocaleString("id-ID")}</strong> pegawai
+        Total data:
+        <strong>
+          ${Number(hasil.total).toLocaleString("id-ID")}
+        </strong> pegawai
       </div>
-      
-<div style="display:flex; gap:10px; margin-top:15px; margin-bottom:15px; flex-wrap:wrap;">
 
-  <button
-    onclick="exportMonitoringSIPExcel()"
-    style="background:#16834a; color:white; border:none; padding:10px 16px; border-radius:6px; cursor:pointer;">
-    Export Excel
-  </button>
+      <!-- RINGKASAN SIP -->
 
-  <button
-    onclick="cetakMonitoringSIPPDF()"
-    style="background:#c62828; color:white; border:none; padding:10px 16px; border-radius:6px; cursor:pointer;">
-    Download PDF
-  </button>
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+        gap:15px;
+        margin-top:20px;
+        margin-bottom:20px;
+      ">
 
-</div>
+        <!-- KARTU 1 -->
+
+        <div style="
+          background:#fff5f5;
+          border:1px solid #fecaca;
+          border-left:5px solid #dc2626;
+          padding:18px;
+          border-radius:10px;
+        ">
+
+          <div style="
+            color:#b91c1c;
+            font-size:13px;
+            font-weight:600;
+          ">
+            Segera Perpanjang
+          </div>
+
+          <div style="
+            font-size:30px;
+            font-weight:700;
+            color:#dc2626;
+            margin-top:8px;
+          ">
+            ${jumlahSatuBulan}
+          </div>
+
+          <div style="
+            font-size:12px;
+            color:#7f1d1d;
+            margin-top:5px;
+          ">
+            SIP berakhir ≤ 1 bulan
+          </div>
+
+        </div>
+
+        <!-- KARTU 2 -->
+
+        <div style="
+          background:#fff7ed;
+          border:1px solid #fed7aa;
+          border-left:5px solid #ea7814;
+          padding:18px;
+          border-radius:10px;
+        ">
+
+          <div style="
+            color:#c2410c;
+            font-size:13px;
+            font-weight:600;
+          ">
+            Persiapan Perpanjangan
+          </div>
+
+          <div style="
+            font-size:30px;
+            font-weight:700;
+            color:#ea7814;
+            margin-top:8px;
+          ">
+            ${jumlahTigaBulan}
+          </div>
+
+          <div style="
+            font-size:12px;
+            color:#9a3412;
+            margin-top:5px;
+          ">
+            SIP berakhir 1–3 bulan
+          </div>
+
+        </div>
+
+        <!-- KARTU 3 -->
+
+        <div style="
+          background:#f8fafc;
+          border:1px solid #cbd5e1;
+          border-left:5px solid #64748b;
+          padding:18px;
+          border-radius:10px;
+        ">
+
+          <div style="
+            color:#475569;
+            font-size:13px;
+            font-weight:600;
+          ">
+            Dalam Pemantauan
+          </div>
+
+          <div style="
+            font-size:30px;
+            font-weight:700;
+            color:#64748b;
+            margin-top:8px;
+          ">
+            ${jumlahEnamBulan}
+          </div>
+
+          <div style="
+            font-size:12px;
+            color:#475569;
+            margin-top:5px;
+          ">
+            SIP berakhir 3–6 bulan
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- TOMBOL EXPORT -->
+
+      <div style="
+        display:flex;
+        gap:10px;
+        margin-top:15px;
+        margin-bottom:15px;
+        flex-wrap:wrap;
+      ">
+
+        <button
+          onclick="exportMonitoringSIPExcel()"
+          style="
+            background:#16834a;
+            color:white;
+            border:none;
+            padding:10px 16px;
+            border-radius:6px;
+            cursor:pointer;
+          ">
+          Export Excel
+        </button>
+
+        <button
+          onclick="cetakMonitoringSIPPDF()"
+          style="
+            background:#c62828;
+            color:white;
+            border:none;
+            padding:10px 16px;
+            border-radius:6px;
+            cursor:pointer;
+          ">
+          Download PDF
+        </button>
+
+      </div>
+
+      <!-- TABEL MONITORING SIP -->
 
       <div class="table-wrapper" style="margin-top:15px;">
+
         <table id="tabelMonitoringSIP">
 
           <thead>
@@ -2196,94 +2400,95 @@ async function muatMonitoringSIP() {
           <tbody></tbody>
 
         </table>
+
       </div>
+
     `;
+
+    // =====================================
+    // MENGISI TABEL MONITORING SIP
+    // =====================================
 
     const tbody =
       document.querySelector("#tabelMonitoringSIP tbody");
 
-    const fragment = document.createDocumentFragment();
+    const fragment =
+      document.createDocumentFragment();
 
-    
-hasil.data.forEach(function(pegawai) {
+    hasil.data.forEach(function(pegawai) {
 
-  const tr = document.createElement("tr");
+      const tr = document.createElement("tr");
 
-  // Membaca tanggal berakhir SIP (format dd-MM-yyyy)
-  const bagianTanggal = pegawai.tglBerakhirSIP.split("-");
+      const bagianTanggal =
+        pegawai.tglBerakhirSIP.split("-");
 
-  const tanggalSIP = new Date(
-    Number(bagianTanggal[2]),
-    Number(bagianTanggal[1]) - 1,
-    Number(bagianTanggal[0])
-  );
+      const tanggalSIP = new Date(
+        Number(bagianTanggal[2]),
+        Number(bagianTanggal[1]) - 1,
+        Number(bagianTanggal[0])
+      );
 
-  const hariIni = new Date();
-  hariIni.setHours(0, 0, 0, 0);
+      let teksStatus = "Dalam Pemantauan";
+      let warnaStatus = "#e5e7eb";
+      let warnaTeks = "#374151";
 
-  const batasSatuBulan = new Date(hariIni);
-  batasSatuBulan.setMonth(batasSatuBulan.getMonth() + 1);
+      if (tanggalSIP <= batasSatuBulan) {
 
-  const batasTigaBulan = new Date(hariIni);
-  batasTigaBulan.setMonth(batasTigaBulan.getMonth() + 3);
+        teksStatus = "Segera Perpanjang";
+        warnaStatus = "#fee2e2";
+        warnaTeks = "#b91c1c";
 
-  let teksStatus = "Dalam Pemantauan";
-  let warnaStatus = "#e5e7eb";
-  let warnaTeks = "#374151";
+      } else if (tanggalSIP <= batasTigaBulan) {
 
-  if (tanggalSIP <= batasSatuBulan) {
+        teksStatus = "Persiapan Perpanjangan";
+        warnaStatus = "#ffedd5";
+        warnaTeks = "#c2410c";
 
-    teksStatus = "Segera Perpanjang";
-    warnaStatus = "#fee2e2";
-    warnaTeks = "#b91c1c";
+      }
 
-  } else if (tanggalSIP <= batasTigaBulan) {
+      const kolomData = [
+        pegawai.namaFasyankes,
+        pegawai.nama,
+        pegawai.jenisTenaga,
+        pegawai.sip,
+        pegawai.tglTerbitSIP,
+        pegawai.tglBerakhirSIP
+      ];
 
-    teksStatus = "Persiapan Perpanjangan";
-    warnaStatus = "#ffedd5";
-    warnaTeks = "#c2410c";
+      kolomData.forEach(function(nilai) {
 
-  }
+        const td = document.createElement("td");
+        td.textContent = nilai || "-";
+        tr.appendChild(td);
 
-  const kolomData = [
-    pegawai.namaFasyankes,
-    pegawai.nama,
-    pegawai.jenisTenaga,
-    pegawai.sip,
-    pegawai.tglTerbitSIP,
-    pegawai.tglBerakhirSIP
-  ];
+      });
 
-  kolomData.forEach(function(nilai) {
+      const tdStatus =
+        document.createElement("td");
 
-    const td = document.createElement("td");
-    td.textContent = nilai || "-";
-    tr.appendChild(td);
+      const labelStatus =
+        document.createElement("span");
 
-  });
+      labelStatus.textContent = teksStatus;
 
-  // Kolom status SIP
-  const tdStatus = document.createElement("td");
+      labelStatus.style.backgroundColor =
+        warnaStatus;
 
-  const labelStatus = document.createElement("span");
+      labelStatus.style.color =
+        warnaTeks;
 
-  labelStatus.textContent = teksStatus;
+      labelStatus.style.padding = "6px 10px";
+      labelStatus.style.borderRadius = "6px";
+      labelStatus.style.fontSize = "12px";
+      labelStatus.style.fontWeight = "600";
+      labelStatus.style.whiteSpace = "nowrap";
 
-  labelStatus.style.backgroundColor = warnaStatus;
-  labelStatus.style.color = warnaTeks;
-  labelStatus.style.padding = "6px 10px";
-  labelStatus.style.borderRadius = "6px";
-  labelStatus.style.fontSize = "12px";
-  labelStatus.style.fontWeight = "600";
-  labelStatus.style.whiteSpace = "nowrap";
+      tdStatus.appendChild(labelStatus);
+      tr.appendChild(tdStatus);
 
-  tdStatus.appendChild(labelStatus);
-  tr.appendChild(tdStatus);
+      fragment.appendChild(tr);
 
-  fragment.appendChild(tr);
-
-});
-
+    });
 
     tbody.appendChild(fragment);
 
@@ -2320,6 +2525,7 @@ hasil.data.forEach(function(pegawai) {
 
 }
 
+  
 // =========================================
 // EXPORT MONITORING SIP KE EXCEL
 // =========================================
