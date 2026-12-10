@@ -2187,12 +2187,14 @@ dataCapaianTersaring.forEach(function(item) {
 
       daftarCapaian += `
 
-        <div style="
-          padding:16px;
-          border:1px solid #e5e7eb;
-          border-radius:9px;
-          background:white;
-        ">
+  <div class="kartu-capaian"
+       data-jenis="${item.jenisFasyankes}"
+       style="
+         padding:16px;
+         border:1px solid #e5e7eb;
+         border-radius:9px;
+         background:white;
+       ">
 
           <div style="
             display:flex;
@@ -2376,6 +2378,32 @@ dataCapaianTersaring.forEach(function(item) {
         muatDashboardSIP(Number(this.value));
 
       });
+    // =====================================
+// EVENT PILIHAN JENIS FASYANKES
+// =====================================
+
+document.getElementById("pilihJenisFasyankes")
+  .addEventListener("change", function() {
+
+    const jenisTerpilih = this.value;
+
+    const kartuCapaian =
+      document.querySelectorAll("#wadahCapaianPelatihan .kartu-capaian");
+
+    kartuCapaian.forEach(function(kartu) {
+
+      if (
+        jenisTerpilih === "SEMUA" ||
+        kartu.dataset.jenis === jenisTerpilih
+      ) {
+        kartu.style.display = "";
+      } else {
+        kartu.style.display = "none";
+      }
+
+    });
+
+  });
 
   } catch (error) {
 
