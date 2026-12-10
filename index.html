@@ -2144,9 +2144,31 @@ async function muatDashboardSIP(tahunDipilih = new Date().getFullYear()) {
 
     }
 
-    let daftarCapaian = "";
+    // =====================================
+// MEMBUAT DAFTAR JENIS FASYANKES
+// =====================================
 
-    hasil.capaianPelatihan.forEach(function(item) {
+const daftarJenisFasyankes = [
+  ...new Set(
+    hasil.capaianPelatihan
+      .map(item => item.jenisFasyankes)
+      .filter(jenis => jenis && jenis.trim() !== "")
+  )
+].sort();
+
+let pilihanJenisFasyankes = `
+  <option value="SEMUA">Semua Jenis Fasyankes</option>
+`;
+
+daftarJenisFasyankes.forEach(function(jenis) {
+  pilihanJenisFasyankes += `
+    <option value="${jenis}">${jenis}</option>
+  `;
+});
+
+let daftarCapaian = "";
+
+hasil.capaianPelatihan.forEach(function(item) {
 
       const persentase = Math.max(
         0,
@@ -2265,24 +2287,54 @@ async function muatDashboardSIP(tahunDipilih = new Date().getFullYear()) {
 
         <div>
 
-          <label for="pilihTahunCapaian" style="
-            display:block;
-            font-size:12px;
-            font-weight:600;
-            margin-bottom:6px;
-          ">
-            Pilih Tahun
-          </label>
+                  <div style="
+          display:flex;
+          gap:10px;
+          flex-wrap:wrap;
+          align-items:end;
+        ">
 
-          <select id="pilihTahunCapaian" style="
-            padding:9px 12px;
-            border:1px solid #d1d5db;
-            border-radius:7px;
-            background:white;
-            min-width:110px;
-          ">
-            ${pilihanTahun}
-          </select>
+          <div>
+            <label for="pilihJenisFasyankes" style="
+              display:block;
+              font-size:12px;
+              font-weight:600;
+              margin-bottom:6px;
+            ">
+              Jenis Fasyankes
+            </label>
+
+            <select id="pilihJenisFasyankes" style="
+              padding:9px 12px;
+              border:1px solid #d1d5db;
+              border-radius:7px;
+              background:white;
+              min-width:190px;
+            ">
+              ${pilihanJenisFasyankes}
+            </select>
+          </div>
+
+          <div>
+            <label for="pilihTahunCapaian" style="
+              display:block;
+              font-size:12px;
+              font-weight:600;
+              margin-bottom:6px;
+            ">
+              Pilih Tahun
+            </label>
+
+            <select id="pilihTahunCapaian" style="
+              padding:9px 12px;
+              border:1px solid #d1d5db;
+              border-radius:7px;
+              background:white;
+              min-width:110px;
+            ">
+              ${pilihanTahun}
+            </select>
+          </div>
 
         </div>
 
