@@ -2943,6 +2943,10 @@ hasil.data.forEach(function(pegawai) {
 
     const tbody =
       document.querySelector("#tabelMonitoringSIP tbody");
+    // PENGATURAN PAGINATION
+const jumlahPerHalamanSIP = 10;
+let halamanAktifSIP = 1;
+let dataFilterSIP = [];
 
     const fragment =
       document.createDocumentFragment();
@@ -3115,7 +3119,94 @@ daftarJenisTenaga.forEach(function(jenis) {
   selectJenisTenaga.appendChild(option);
 
 });
+// =====================================
+// PAGINATION MONITORING SIP
+// =====================================
 
+function tampilkanHalamanSIP() {
+
+  const semuaBaris =
+    Array.from(tbody.querySelectorAll("tr[data-fasyankes]"));
+
+  const totalData = dataFilterSIP.length;
+
+  const totalHalaman = Math.ceil(
+    totalData / jumlahPerHalamanSIP
+  );
+
+  if (halamanAktifSIP > totalHalaman) {
+    halamanAktifSIP = Math.max(1, totalHalaman);
+  }
+
+  const mulai =
+    (halamanAktifSIP - 1) * jumlahPerHalamanSIP;
+
+  const sampai =
+    Math.min(mulai + jumlahPerHalamanSIP, totalData);
+
+  semuaBaris.forEach(function(baris) {
+    baris.style.display = "none";
+  });
+
+  dataFilterSIP.slice(mulai, sampai).forEach(function(baris) {
+    baris.style.display = "";
+  });
+
+  document.getElementById("infoPaginationSIP").textContent =
+    totalData === 0
+      ? "Showing 0 to 0 of 0 entries"
+      : `Showing ${mulai + 1} to ${sampai} of ${totalData} entries`;
+
+  const navigasi =
+    document.getElementById("tombolPaginationSIP");
+
+  navigasi.innerHTML = "";
+
+  function buatTombol(teks, halaman, aktif = false, disabled = false) {
+
+    const tombol = document.createElement("button");
+
+    tombol.textContent = teks;
+    tombol.disabled = disabled;
+
+    tombol.style.padding = "7px 11px";
+    tombol.style.border = "1px solid #d1d5db";
+    tombol.style.borderRadius = "5px";
+    tombol.style.background = aktif ? "#2563eb" : "white";
+    tombol.style.color = aktif ? "white" : "#374151";
+    tombol.style.cursor = disabled ? "not-allowed" : "pointer";
+
+    tombol.onclick = function() {
+      halamanAktifSIP = halaman;
+      tampilkanHalamanSIP();
+    };
+
+    navigasi.appendChild(tombol);
+  }
+
+  buatTombol(
+    "Previous",
+    Math.max(1, halamanAktifSIP - 1),
+    false,
+    halamanAktifSIP === 1
+  );
+
+  for (let i = 1; i <= totalHalaman; i++) {
+    buatTombol(
+      i,
+      i,
+      i === halamanAktifSIP
+    );
+  }
+
+  buatTombol(
+    "Next",
+    Math.min(totalHalaman, halamanAktifSIP + 1),
+    false,
+    halamanAktifSIP === totalHalaman || totalHalaman === 0
+  );
+
+}
 // Fungsi menjalankan filter
 function jalankanFilterSIP() {
 
