@@ -2573,33 +2573,6 @@ hasil.data.forEach(function(pegawai) {
 
 });
 
-    hasil.data.forEach(function(pegawai) {
-
-      const bagianTanggal =
-        pegawai.tglBerakhirSIP.split("-");
-
-      const tanggalSIP = new Date(
-        Number(bagianTanggal[2]),
-        Number(bagianTanggal[1]) - 1,
-        Number(bagianTanggal[0])
-      );
-
-      if (tanggalSIP <= batasSatuBulan) {
-
-        jumlahSatuBulan++;
-
-      } else if (tanggalSIP <= batasTigaBulan) {
-
-        jumlahTigaBulan++;
-
-      } else {
-
-        jumlahEnamBulan++;
-
-      }
-
-    });
-
     // =====================================
     // TAMPILAN HALAMAN MONITORING SIP
     // =====================================
@@ -2934,7 +2907,34 @@ hasil.data.forEach(function(pegawai) {
         </table>
 
       </div>
+<!-- PAGINATION MONITORING SIP -->
 
+<div id="paginationMonitoringSIP" style="
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:12px;
+  padding:5px 0;
+">
+
+  <div id="infoPaginationSIP" style="
+    font-size:12px;
+    color:#6b7280;
+  ">
+    Showing 0 to 0 of 0 entries
+  </div>
+
+  <div id="tombolPaginationSIP" style="
+    display:flex;
+    align-items:center;
+    gap:5px;
+    flex-wrap:wrap;
+  ">
+  </div>
+
+</div>
     `;
 
     // =====================================
