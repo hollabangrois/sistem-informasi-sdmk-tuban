@@ -3251,9 +3251,24 @@ function jalankanFilterSIP() {
       !fasyankesDipilih ||
       baris.dataset.fasyankes === fasyankesDipilih;
 
-    const cocokJenis =
-      !jenisDipilih ||
-      baris.dataset.jenisTenaga === jenisDipilih;
+    
+const jenisAsli = String(
+  baris.dataset.jenisTenaga || ""
+).trim().toUpperCase();
+
+const cocokJenis =
+  !jenisDipilih ||
+  (
+    jenisDipilih === "Bidan"
+      ? jenisAsli.includes("BIDAN")
+      : jenisDipilih === "Perawat"
+        ? (
+            jenisAsli.includes("PERAWAT") ||
+            jenisAsli.includes("NERS")
+          )
+        : baris.dataset.jenisTenaga === jenisDipilih
+  );
+
 
     const cocokStatus =
       !statusDipilih ||
