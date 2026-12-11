@@ -3208,23 +3208,20 @@ function tampilkanHalamanSIP() {
 
 }
 // Fungsi menjalankan filter
+
 function jalankanFilterSIP() {
 
-  const fasyankesDipilih =
-    selectFasyankes.value;
-
-  const jenisDipilih =
-    selectJenisTenaga.value;
-
+  const fasyankesDipilih = selectFasyankes.value;
+  const jenisDipilih = selectJenisTenaga.value;
   const statusDipilih =
     document.getElementById("filterStatusSIP").value;
 
-  const semuaBaris =
-    tbody.querySelectorAll("tr[data-fasyankes]");
+  const semuaBaris = Array.from(
+    tbody.querySelectorAll("tr[data-fasyankes]")
+  );
 
-  let jumlahTampil = 0;
-
-  semuaBaris.forEach(function(baris) {
+  // Ambil data sesuai filter
+  dataFilterSIP = semuaBaris.filter(function(baris) {
 
     const cocokFasyankes =
       !fasyankesDipilih ||
@@ -3238,22 +3235,53 @@ function jalankanFilterSIP() {
       !statusDipilih ||
       baris.dataset.status === statusDipilih;
 
-    if (
-      cocokFasyankes &&
-      cocokJenis &&
-      cocokStatus
-    ) {
-
-      baris.style.display = "";
-      jumlahTampil++;
-
-    } else {
-
-      baris.style.display = "none";
-
-    }
+    return cocokFasyankes && cocokJenis && cocokStatus;
 
   });
+
+  // Kembali ke halaman pertama setiap filter berubah
+  halamanAktifSIP = 1;
+
+  // Tampilkan halaman sesuai pagination
+  tampilkanHalamanSIP();
+
+  // Informasi jumlah hasil filter
+  hasilFilter.textContent =
+    "Menampilkan " + dataFilterSIP.length +
+    " dari " + hasil.data.length + " pegawai.";
+
+  // Tampilkan pesan jika tidak ada data
+  let barisKosong =
+    document.getElementById("barisFilterKosongSIP");
+
+  if (dataFilterSIP.length === 0) {
+
+    if (!barisKosong) {
+      barisKosong = document.createElement("tr");
+      barisKosong.id = "barisFilterKosongSIP";
+
+      barisKosong.innerHTML = `
+        <td colspan="7" style="
+          text-align:center;
+          padding:20px;
+          color:#6b7280;
+        ">
+          Tidak ada data yang ditemukan.
+        </td>
+      `;
+
+      tbody.appendChild(barisKosong);
+    }
+
+    barisKosong.style.display = "";
+
+  } else if (barisKosong) {
+
+    barisKosong.style.display = "none";
+
+  }
+
+});
 
   hasilFilter.textContent =
     "Menampilkan " +
