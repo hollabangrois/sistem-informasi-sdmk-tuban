@@ -1258,6 +1258,7 @@ function tampilkanLaporan(hasil) {
 // =========================================
 
 
+
 function tampilkanLaporanAdmin(hasil) {
 
   const tabel = document.getElementById("tabelLaporan");
@@ -1296,50 +1297,39 @@ function tampilkanLaporanAdmin(hasil) {
 
   hasil.data.forEach(function(row) {
 
-    const teksPelatihan =
-      String(row["PELATIHAN_" + tahun] || "").trim();
+    const tr = document.createElement("tr");
 
-    const daftarPelatihan = teksPelatihan
-      .split(/\r?\n/)
-      .map(item => item.trim())
-      .filter(item => item !== "");
+    const tdFasyankes = document.createElement("td");
+    tdFasyankes.textContent = row.NAMA_FASYANKES || "";
 
-    if (daftarPelatihan.length === 0) {
-      return;
-    }
+    const tdJenis = document.createElement("td");
+    tdJenis.textContent = row.JENIS_TENAGA || "";
 
-    daftarPelatihan.forEach(function(pelatihan) {
+    const tdNama = document.createElement("td");
+    tdNama.textContent = row.NAMA || "";
 
-      const tr = document.createElement("tr");
+    const tdNIK = document.createElement("td");
+    tdNIK.textContent = row.NIK || "";
 
-      const tdFasyankes = document.createElement("td");
-      tdFasyankes.textContent = row.NAMA_FASYANKES || "";
+    const tdPelatihan = document.createElement("td");
 
-      const tdJenis = document.createElement("td");
-      tdJenis.textContent = row.JENIS_TENAGA || "";
+    tdPelatihan.textContent =
+      row["PELATIHAN_" + tahun] || "";
 
-      const tdNama = document.createElement("td");
-      tdNama.textContent = row.NAMA || "";
+    tdPelatihan.style.whiteSpace = "pre-line";
 
-      const tdNIK = document.createElement("td");
-      tdNIK.textContent = row.NIK || "";
+    tr.appendChild(tdFasyankes);
+    tr.appendChild(tdJenis);
+    tr.appendChild(tdNama);
+    tr.appendChild(tdNIK);
+    tr.appendChild(tdPelatihan);
 
-      const tdPelatihan = document.createElement("td");
-      tdPelatihan.textContent = pelatihan;
-
-      tr.appendChild(tdFasyankes);
-      tr.appendChild(tdJenis);
-      tr.appendChild(tdNama);
-      tr.appendChild(tdNIK);
-      tr.appendChild(tdPelatihan);
-
-      tbody.appendChild(tr);
-
-    });
+    tbody.appendChild(tr);
 
   });
 
 }
+
 
 
   // =========================================
