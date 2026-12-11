@@ -1182,6 +1182,7 @@ document.getElementById("cariNamaSDMK")
   // TAMPILKAN LAPORAN
   // =========================================
 
+
 function tampilkanLaporan(hasil) {
 
   const thead =
@@ -1220,47 +1221,36 @@ function tampilkanLaporan(hasil) {
 
   hasil.data.forEach(function(row) {
 
-    const teksPelatihan =
-      String(row["PELATIHAN_" + tahun] || "").trim();
+    const tr = document.createElement("tr");
 
-    // Pisahkan berdasarkan baris baru
-    const daftarPelatihan = teksPelatihan
-      .split(/\r?\n/)
-      .map(item => item.trim())
-      .filter(item => item !== "");
+    const tdFasyankes = document.createElement("td");
+    tdFasyankes.textContent = row.NAMA_FASYANKES || "";
 
-    if (daftarPelatihan.length === 0) {
-      return;
-    }
+    const tdJenis = document.createElement("td");
+    tdJenis.textContent = row.JENIS_TENAGA || "";
 
-    daftarPelatihan.forEach(function(pelatihan) {
+    const tdNama = document.createElement("td");
+    tdNama.textContent = row.NAMA || "";
 
-      const tr = document.createElement("tr");
+    const tdPelatihan = document.createElement("td");
 
-      const tdFasyankes = document.createElement("td");
-      tdFasyankes.textContent = row.NAMA_FASYANKES || "";
+    tdPelatihan.textContent =
+      row["PELATIHAN_" + tahun] || "";
 
-      const tdJenis = document.createElement("td");
-      tdJenis.textContent = row.JENIS_TENAGA || "";
+    // Tampilkan baris baru dalam satu sel
+    tdPelatihan.style.whiteSpace = "pre-line";
 
-      const tdNama = document.createElement("td");
-      tdNama.textContent = row.NAMA || "";
+    tr.appendChild(tdFasyankes);
+    tr.appendChild(tdJenis);
+    tr.appendChild(tdNama);
+    tr.appendChild(tdPelatihan);
 
-      const tdPelatihan = document.createElement("td");
-      tdPelatihan.textContent = pelatihan;
-
-      tr.appendChild(tdFasyankes);
-      tr.appendChild(tdJenis);
-      tr.appendChild(tdNama);
-      tr.appendChild(tdPelatihan);
-
-      tbody.appendChild(tr);
-
-    });
+    tbody.appendChild(tr);
 
   });
 
 }
+
 
   
 // =========================================
