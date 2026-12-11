@@ -2950,8 +2950,9 @@ hasil.data.forEach(function(pegawai) {
     hasil.data.forEach(function(pegawai) {
 
       const tr = document.createElement("tr");
-      tr.dataset.fasyankes =
-        pegawai.namaFasyankes || "";
+      tr.dataset.fasyankes = String(pegawai.namaFasyankes || "")
+  .replace(/\s+/g, " ")
+  .trim();
 
       tr.dataset.jenisTenaga =
         pegawai.jenisTenaga || "";
@@ -3071,10 +3072,15 @@ const hasilFilter =
   document.getElementById("hasilFilterSIP");
 
 // Membuat pilihan fasyankes
+// Membuat pilihan fasyankes tanpa duplikat
 const daftarFasyankes = [
   ...new Set(
     hasil.data
-      .map(p => p.namaFasyankes)
+      .map(p =>
+        String(p.namaFasyankes || "")
+          .replace(/\s+/g, " ")
+          .trim()
+      )
       .filter(Boolean)
   )
 ].sort();
