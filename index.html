@@ -2948,8 +2948,7 @@ hasil.data.forEach(function(pegawai) {
       tr.dataset.jenisTenaga =
         pegawai.jenisTenaga || "";
       
-      tr.dataset.status = 
-        pegawai.statusSIP || "";
+      
 
       const bagianTanggal =
         pegawai.tglBerakhirSIP.split("-");
@@ -2977,7 +2976,7 @@ hasil.data.forEach(function(pegawai) {
         warnaTeks = "#c2410c";
 
       }
-
+tr.dataset.status = teksStatus;
       const kolomData = [
         pegawai.namaFasyankes,
         pegawai.nama,
