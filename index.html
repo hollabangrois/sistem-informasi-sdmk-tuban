@@ -2639,6 +2639,8 @@ hasil.data.forEach(function(pegawai) {
           border-left:5px solid #dc2626;
           padding:18px;
           border-radius:10px;
+          cursor:pointer;
+          transition:all 0.2s ease;
         ">
 
           <div style="
@@ -2676,6 +2678,8 @@ hasil.data.forEach(function(pegawai) {
           border-left:5px solid #ea7814;
           padding:18px;
           border-radius:10px;
+          cursor:pointer;
+          transition:all 0.2s ease;
         ">
 
           <div style="
@@ -2713,6 +2717,8 @@ hasil.data.forEach(function(pegawai) {
           border-left:5px solid #64748b;
           padding:18px;
           border-radius:10px;
+          cursor:pointer;
+          transition:all 0.2s ease;
         ">
 
           <div style="
@@ -2749,6 +2755,8 @@ hasil.data.forEach(function(pegawai) {
           border-left:5px solid #991b1b;
           padding:18px;
           border-radius:10px;
+          cursor:pointer;
+          transition:all 0.2s ease;
         ">
 
           <div style="
@@ -3226,6 +3234,28 @@ document.getElementById("kartuBerakhirSIP").onclick = function() {
   document.getElementById("filterStatusSIP").value = "Sudah Berakhir";
   jalankanFilterSIP();
 };
+    // EFEK HOVER KARTU SIP
+
+[
+  "kartuSegeraSIP",
+  "kartuPersiapanSIP",
+  "kartuPemantauanSIP",
+  "kartuBerakhirSIP"
+].forEach(function(id) {
+
+  const kartu = document.getElementById(id);
+
+  kartu.onmouseenter = function() {
+    kartu.style.transform = "translateY(-4px)";
+    kartu.style.boxShadow = "0 6px 15px rgba(0,0,0,0.10)";
+  };
+
+  kartu.onmouseleave = function() {
+    kartu.style.transform = "translateY(0)";
+    kartu.style.boxShadow = "none";
+  };
+
+});
 jalankanFilterSIP();
 
     
