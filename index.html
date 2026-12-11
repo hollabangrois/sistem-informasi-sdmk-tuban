@@ -3209,6 +3209,9 @@ function tampilkanHalamanSIP() {
 }
 // Fungsi menjalankan filter
 
+
+document.getElementById("filterStatusSIP")
+  .addEventListener("change", jalankanFilterSIP);
 function jalankanFilterSIP() {
 
   const fasyankesDipilih = selectFasyankes.value;
