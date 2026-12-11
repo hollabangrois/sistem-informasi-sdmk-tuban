@@ -2633,7 +2633,7 @@ hasil.data.forEach(function(pegawai) {
 
         <!-- KARTU 1 -->
 
-        <div style="
+        <div id="kartuSegeraSIP" style="
           background:#fff5f5;
           border:1px solid #fecaca;
           border-left:5px solid #dc2626;
@@ -2670,7 +2670,7 @@ hasil.data.forEach(function(pegawai) {
 
         <!-- KARTU 2 -->
 
-        <div style="
+        <div id="kartuPersiapanSIP" style="
           background:#fff7ed;
           border:1px solid #fed7aa;
           border-left:5px solid #ea7814;
@@ -2707,7 +2707,7 @@ hasil.data.forEach(function(pegawai) {
 
         <!-- KARTU 3 -->
 
-        <div style="
+        <div id="kartuPemantauanSIP" style="
           background:#f8fafc;
           border:1px solid #cbd5e1;
           border-left:5px solid #64748b;
@@ -2743,7 +2743,7 @@ hasil.data.forEach(function(pegawai) {
         </div>
         <!-- KARTU 4 -->
 
-        <div style="
+        <div id="kartuBerakhirSIP" style="
           background:#fef2f2;
           border:1px solid #fca5a5;
           border-left:5px solid #991b1b;
@@ -2960,23 +2960,35 @@ hasil.data.forEach(function(pegawai) {
       );
 
       let teksStatus = "Dalam Pemantauan";
-      let warnaStatus = "#e5e7eb";
-      let warnaTeks = "#374151";
+let warnaStatus = "#e5e7eb";
+let warnaTeks = "#374151";
 
-      if (tanggalSIP <= batasSatuBulan) {
+// SIP SUDAH BERAKHIR
+if (tanggalSIP < hariIni) {
 
-        teksStatus = "Segera Perpanjang";
-        warnaStatus = "#fee2e2";
-        warnaTeks = "#b91c1c";
+  teksStatus = "Sudah Berakhir";
+  warnaStatus = "#fecaca";
+  warnaTeks = "#991b1b";
 
-      } else if (tanggalSIP <= batasTigaBulan) {
+// SEGERA PERPANJANG
+} else if (tanggalSIP <= batasSatuBulan) {
 
-        teksStatus = "Persiapan Perpanjangan";
-        warnaStatus = "#ffedd5";
-        warnaTeks = "#c2410c";
+  teksStatus = "Segera Perpanjang";
+  warnaStatus = "#fee2e2";
+  warnaTeks = "#b91c1c";
 
-      }
+// PERSIAPAN PERPANJANGAN
+} else if (tanggalSIP <= batasTigaBulan) {
+
+  teksStatus = "Persiapan Perpanjangan";
+  warnaStatus = "#ffedd5";
+  warnaTeks = "#c2410c";
+
+}
+
+// SIMPAN STATUS UNTUK FILTER
 tr.dataset.status = teksStatus;
+
       const kolomData = [
         pegawai.namaFasyankes,
         pegawai.nama,
@@ -3193,6 +3205,27 @@ document.getElementById("filterStatusSIP").addEventListener(
   "change",
   jalankanFilterSIP
 );
+    // KLIK KARTU RINGKASAN SIP
+
+document.getElementById("kartuSegeraSIP").onclick = function() {
+  document.getElementById("filterStatusSIP").value = "Segera Perpanjang";
+  jalankanFilterSIP();
+};
+
+document.getElementById("kartuPersiapanSIP").onclick = function() {
+  document.getElementById("filterStatusSIP").value = "Persiapan Perpanjangan";
+  jalankanFilterSIP();
+};
+
+document.getElementById("kartuPemantauanSIP").onclick = function() {
+  document.getElementById("filterStatusSIP").value = "Dalam Pemantauan";
+  jalankanFilterSIP();
+};
+
+document.getElementById("kartuBerakhirSIP").onclick = function() {
+  document.getElementById("filterStatusSIP").value = "Sudah Berakhir";
+  jalankanFilterSIP();
+};
 jalankanFilterSIP();
 
     
