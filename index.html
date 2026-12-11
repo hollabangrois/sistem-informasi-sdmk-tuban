@@ -2536,9 +2536,42 @@ async function muatMonitoringSIP() {
       batasTigaBulan.getMonth() + 3
     );
 
-    let jumlahSatuBulan = 0;
-    let jumlahTigaBulan = 0;
-    let jumlahEnamBulan = 0;
+    let jumlahSudahBerakhir = 0;
+let jumlahSatuBulan = 0;
+let jumlahTigaBulan = 0;
+let jumlahEnamBulan = 0;
+
+hasil.data.forEach(function(pegawai) {
+
+  const bagianTanggal = pegawai.tglBerakhirSIP.split("-");
+
+  const tanggalSIP = new Date(
+    Number(bagianTanggal[2]),
+    Number(bagianTanggal[1]) - 1,
+    Number(bagianTanggal[0])
+  );
+
+  tanggalSIP.setHours(0, 0, 0, 0);
+
+  if (tanggalSIP < hariIni) {
+
+    jumlahSudahBerakhir++;
+
+  } else if (tanggalSIP <= batasSatuBulan) {
+
+    jumlahSatuBulan++;
+
+  } else if (tanggalSIP <= batasTigaBulan) {
+
+    jumlahTigaBulan++;
+
+  } else {
+
+    jumlahEnamBulan++;
+
+  }
+
+});
 
     hasil.data.forEach(function(pegawai) {
 
@@ -2708,7 +2741,42 @@ async function muatMonitoringSIP() {
           </div>
 
         </div>
+        <!-- KARTU 4 -->
 
+        <div style="
+          background:#fef2f2;
+          border:1px solid #fca5a5;
+          border-left:5px solid #991b1b;
+          padding:18px;
+          border-radius:10px;
+        ">
+
+          <div style="
+            color:#991b1b;
+            font-size:13px;
+            font-weight:600;
+          ">
+            SIP Sudah Berakhir
+          </div>
+
+          <div style="
+            font-size:30px;
+            font-weight:700;
+            color:#991b1b;
+            margin-top:8px;
+          ">
+            ${jumlahSudahBerakhir}
+          </div>
+
+          <div style="
+            font-size:12px;
+            color:#7f1d1d;
+            margin-top:5px;
+          ">
+            Masa berlaku SIP telah habis
+          </div>
+
+        </div>
       </div>
 
       <!-- TOMBOL EXPORT -->
