@@ -2869,7 +2869,30 @@ hasil.data.forEach(function(pegawai) {
       <option value="">Semua Jenis Tenaga</option>
     </select>
   </div>
+<div>
+  <label style="
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:7px;
+  ">
+    Filter Status SIP
+  </label>
 
+  <select id="filterStatusSIP" style="
+    width:100%;
+    padding:11px;
+    border:1px solid #d1d5db;
+    border-radius:7px;
+    background:white;
+  ">
+    <option value="">Semua Status</option>
+    <option value="Sudah Berakhir">SIP Sudah Berakhir</option>
+    <option value="Segera Perpanjang">Segera Perpanjang</option>
+    <option value="Persiapan Perpanjangan">Persiapan Perpanjangan</option>
+    <option value="Dalam Pemantauan">Dalam Pemantauan</option>
+  </select>
+</div>
 </div>
 
 <div id="hasilFilterSIP" style="
@@ -2924,6 +2947,9 @@ hasil.data.forEach(function(pegawai) {
 
       tr.dataset.jenisTenaga =
         pegawai.jenisTenaga || "";
+      
+      tr.dataset.status = 
+        pegawai.statusSIP || "";
 
       const bagianTanggal =
         pegawai.tglBerakhirSIP.split("-");
@@ -3074,6 +3100,9 @@ function jalankanFilterSIP() {
   const jenisDipilih =
     selectJenisTenaga.value;
 
+  const statusDipilih =
+    document.getElementById("filterStatusSIP").value;
+
   const semuaBaris =
     tbody.querySelectorAll("tr[data-fasyankes]");
 
@@ -3089,10 +3118,17 @@ function jalankanFilterSIP() {
       !jenisDipilih ||
       baris.dataset.jenisTenaga === jenisDipilih;
 
-    if (cocokFasyankes && cocokJenis) {
+    const cocokStatus =
+      !statusDipilih ||
+      baris.dataset.status === statusDipilih;
+
+    if (
+      cocokFasyankes &&
+      cocokJenis &&
+      cocokStatus
+    ) {
 
       baris.style.display = "";
-
       jumlahTampil++;
 
     } else {
@@ -3154,7 +3190,10 @@ selectJenisTenaga.addEventListener(
   "change",
   jalankanFilterSIP
 );
-
+document.getElementById("filterStatusSIP").addEventListener(
+  "change",
+  jalankanFilterSIP
+);
 jalankanFilterSIP();
 
     
