@@ -3101,10 +3101,30 @@ daftarFasyankes.forEach(function(nama) {
 });
 
 // Membuat pilihan jenis tenaga
+
 const daftarJenisTenaga = [
   ...new Set(
     hasil.data
-      .map(p => p.jenisTenaga)
+      .map(p => {
+        const jenis = String(p.jenisTenaga || "")
+          .trim()
+          .toUpperCase();
+
+        if (jenis.includes("BIDAN")) {
+          return "Bidan";
+        }
+
+        if (
+          jenis.includes("PERAWAT") ||
+          jenis.includes("NERS")
+        ) {
+          return "Perawat";
+        }
+
+        return jenis
+          ? p.jenisTenaga.trim()
+          : "";
+      })
       .filter(Boolean)
   )
 ].sort();
@@ -3119,6 +3139,7 @@ daftarJenisTenaga.forEach(function(jenis) {
   selectJenisTenaga.appendChild(option);
 
 });
+
 // =====================================
 // PAGINATION MONITORING SIP
 // =====================================
