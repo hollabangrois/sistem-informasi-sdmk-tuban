@@ -1182,62 +1182,91 @@ document.getElementById("cariNamaSDMK")
   // TAMPILKAN LAPORAN
   // =========================================
 
-  function tampilkanLaporan(hasil) {
-    const thead =
-  document.querySelector("#tabelLaporan thead");
+function tampilkanLaporan(hasil) {
 
-thead.innerHTML = `
-  <tr>
-    <th>Nama Fasyankes</th>
-    <th>Jenis Tenaga</th>
-    <th>Nama</th>
-    <th>Pelatihan</th>
-  </tr>
-`;
+  const thead =
+    document.querySelector("#tabelLaporan thead");
 
-    const tbody =
-      document.querySelector("#tabelLaporan tbody");
+  thead.innerHTML = `
+    <tr>
+      <th>Nama Fasyankes</th>
+      <th>Jenis Tenaga</th>
+      <th>Nama</th>
+      <th>Pelatihan</th>
+    </tr>
+  `;
 
-    tbody.innerHTML = "";
+  const tbody =
+    document.querySelector("#tabelLaporan tbody");
 
+  tbody.innerHTML = "";
 
-    if (!hasil.data || hasil.data.length === 0) {
+  if (!hasil.data || hasil.data.length === 0) {
 
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="4">
-            <div class="empty-state">
-              Tidak ada data pelatihan pada tahun yang dipilih.
-            </div>
-          </td>
-        </tr>
-      `;
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4">
+          <div class="empty-state">
+            Tidak ada data pelatihan pada tahun yang dipilih.
+          </div>
+        </td>
+      </tr>
+    `;
 
+    return;
+  }
+
+  const tahun = hasil.tahun[0];
+
+  hasil.data.forEach(function(row) {
+
+    const teksPelatihan =
+      String(row["PELATIHAN_" + tahun] || "").trim();
+
+    // Pisahkan berdasarkan baris baru
+    const daftarPelatihan = teksPelatihan
+      .split(/\r?\n/)
+      .map(item => item.trim())
+      .filter(item => item !== "");
+
+    if (daftarPelatihan.length === 0) {
       return;
     }
 
-
-    const tahun = hasil.tahun[0];
-
-    hasil.data.forEach(function(row) {
+    daftarPelatihan.forEach(function(pelatihan) {
 
       const tr = document.createElement("tr");
 
-      tr.innerHTML = `
-        <td>${row.NAMA_FASYANKES || ""}</td>
-        <td>${row.JENIS_TENAGA || ""}</td>
-        <td>${row.NAMA || ""}</td>
-        <td>${row["PELATIHAN_" + tahun] || ""}</td>
-      `;
+      const tdFasyankes = document.createElement("td");
+      tdFasyankes.textContent = row.NAMA_FASYANKES || "";
+
+      const tdJenis = document.createElement("td");
+      tdJenis.textContent = row.JENIS_TENAGA || "";
+
+      const tdNama = document.createElement("td");
+      tdNama.textContent = row.NAMA || "";
+
+      const tdPelatihan = document.createElement("td");
+      tdPelatihan.textContent = pelatihan;
+
+      tr.appendChild(tdFasyankes);
+      tr.appendChild(tdJenis);
+      tr.appendChild(tdNama);
+      tr.appendChild(tdPelatihan);
 
       tbody.appendChild(tr);
 
     });
 
-  }
+  });
+
+}
+
+  
 // =========================================
 // TAMPILKAN LAPORAN ADMIN
 // =========================================
+
 
 function tampilkanLaporanAdmin(hasil) {
 
@@ -1246,7 +1275,6 @@ function tampilkanLaporanAdmin(hasil) {
   const thead = tabel.querySelector("thead");
   const tbody = tabel.querySelector("tbody");
 
-  // Header khusus Admin
   thead.innerHTML = `
     <tr>
       <th>Nama Fasyankes</th>
@@ -1278,21 +1306,51 @@ function tampilkanLaporanAdmin(hasil) {
 
   hasil.data.forEach(function(row) {
 
-    const tr = document.createElement("tr");
+    const teksPelatihan =
+      String(row["PELATIHAN_" + tahun] || "").trim();
 
-    tr.innerHTML = `
-      <td>${row.NAMA_FASYANKES || ""}</td>
-      <td>${row.JENIS_TENAGA || ""}</td>
-      <td>${row.NAMA || ""}</td>
-      <td>${row.NIK || ""}</td>
-      <td>${row["PELATIHAN_" + tahun] || ""}</td>
-    `;
+    const daftarPelatihan = teksPelatihan
+      .split(/\r?\n/)
+      .map(item => item.trim())
+      .filter(item => item !== "");
 
-    tbody.appendChild(tr);
+    if (daftarPelatihan.length === 0) {
+      return;
+    }
+
+    daftarPelatihan.forEach(function(pelatihan) {
+
+      const tr = document.createElement("tr");
+
+      const tdFasyankes = document.createElement("td");
+      tdFasyankes.textContent = row.NAMA_FASYANKES || "";
+
+      const tdJenis = document.createElement("td");
+      tdJenis.textContent = row.JENIS_TENAGA || "";
+
+      const tdNama = document.createElement("td");
+      tdNama.textContent = row.NAMA || "";
+
+      const tdNIK = document.createElement("td");
+      tdNIK.textContent = row.NIK || "";
+
+      const tdPelatihan = document.createElement("td");
+      tdPelatihan.textContent = pelatihan;
+
+      tr.appendChild(tdFasyankes);
+      tr.appendChild(tdJenis);
+      tr.appendChild(tdNama);
+      tr.appendChild(tdNIK);
+      tr.appendChild(tdPelatihan);
+
+      tbody.appendChild(tr);
+
+    });
 
   });
 
 }
+
 
   // =========================================
   // CETAK
