@@ -1672,6 +1672,7 @@ function ambilLaporanAdmin() {
 // TAMPILKAN LAPORAN ADMIN
 // =========================================
 
+
 function tampilkanLaporanAdmin(hasil) {
 
   const tabel =
@@ -1680,7 +1681,6 @@ function tampilkanLaporanAdmin(hasil) {
   const thead = tabel.querySelector("thead");
   const tbody = tabel.querySelector("tbody");
 
-  // Header khusus Admin
   thead.innerHTML = `
     <tr>
       <th>Nama Fasyankes</th>
@@ -1714,19 +1714,37 @@ function tampilkanLaporanAdmin(hasil) {
 
     const tr = document.createElement("tr");
 
-    tr.innerHTML = `
-      <td>${row.NAMA_FASYANKES || ""}</td>
-      <td>${row.JENIS_TENAGA || ""}</td>
-      <td>${row.NAMA || ""}</td>
-      <td>${row.NIK || ""}</td>
-      <td>${row["PELATIHAN_" + tahun] || ""}</td>
-    `;
+    const tdFasyankes = document.createElement("td");
+    tdFasyankes.textContent = row.NAMA_FASYANKES || "";
+
+    const tdJenis = document.createElement("td");
+    tdJenis.textContent = row.JENIS_TENAGA || "";
+
+    const tdNama = document.createElement("td");
+    tdNama.textContent = row.NAMA || "";
+
+    const tdNIK = document.createElement("td");
+    tdNIK.textContent = row.NIK || "";
+
+    const tdPelatihan = document.createElement("td");
+
+    tdPelatihan.textContent =
+      row["PELATIHAN_" + tahun] || "";
+
+    tdPelatihan.style.whiteSpace = "pre-line";
+
+    tr.appendChild(tdFasyankes);
+    tr.appendChild(tdJenis);
+    tr.appendChild(tdNama);
+    tr.appendChild(tdNIK);
+    tr.appendChild(tdPelatihan);
 
     tbody.appendChild(tr);
 
   });
 
 }
+
 
   
 
