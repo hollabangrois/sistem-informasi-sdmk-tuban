@@ -2287,15 +2287,9 @@ if (daftarPelatihan.length > 0) {
           <td>${namaFasyankes}</td>
           <td>${pegawai.JENIS_TENAGA || "-"}</td>
           <td>${pegawai.NAMA || "-"}</td>
-<td>
-  ${
-    <td style="white-space:normal; line-height:1.5;">
-  ${tampilanPelatihan}
-</td>
-      ? pegawai.PELATIHAN.map(p => p).join("<br>")
-      : "-"
-  }
-</td>
+          <td style="white-space:normal; line-height:1.5;">
+            ${tampilanPelatihan}
+          </td>
         </tr>
       `;
 
