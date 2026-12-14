@@ -668,7 +668,39 @@
     <div id="hasilPencarianSDMK"></div>
 
     <div id="detailPegawaiSDMK"></div>
+<!-- POPUP TAMBAH KOMPETENSI -->
+<div id="popupTambahKompetensi"
+     style="
+       display:none;
+       position:fixed;
+       inset:0;
+       background:rgba(0,0,0,0.5);
+       z-index:9999;
+       justify-content:center;
+       align-items:center;
+       padding:20px;
+     ">
 
+  <div style="
+       background:white;
+       width:100%;
+       max-width:550px;
+       padding:25px;
+       border-radius:12px;
+       box-sizing:border-box;
+       max-height:90vh;
+       overflow-y:auto;
+     ">
+
+    <h3>Tambah Pengembangan Kompetensi</h3>
+
+    <div id="infoPegawaiPopup"></div>
+
+    <div id="formKompetensiPopup"></div>
+
+  </div>
+
+</div>
   </div>
 
 </div>
@@ -2133,7 +2165,10 @@ async function tampilkanDetailSDMK(idSDMK) {
   }
 
 }
-
+// =========================================
+  // TABEL TAMPILKAN PELATIHAN PEGAWAI
+  // =========================================
+  
 async function muatTabelPegawai(jenisFasyankes, namaFasyankes) {
 
   const hasilPencarian =
@@ -2233,6 +2268,188 @@ async function muatTabelPegawai(jenisFasyankes, namaFasyankes) {
     console.error(error);
 
     hasilPencarian.innerHTML =
+      "<p>Gagal memuat data pegawai.</p>";
+
+  }
+
+}
+// =========================================
+// MENU POPUP TAMBAH KOMPETENSI BARU
+// =========================================
+
+  
+  async function tampilkanFormTambahKompetensi(idSDMK) {
+
+  const popup = document.getElementById("popupTambahKompetensi");
+  const infoPegawai = document.getElementById("infoPegawaiPopup");
+  const formPopup = document.getElementById("formKompetensiPopup");
+
+  popup.style.display = "flex";
+
+  infoPegawai.innerHTML = "Memuat data pegawai...";
+  formPopup.innerHTML = "";
+
+  try {
+
+    const response = await fetch(
+      API_URL +
+      "?action=detail&idSDMK=" +
+      encodeURIComponent(idSDMK)
+    );
+
+    const hasil = await response.json();
+
+    if (hasil.status !== "success") {
+      throw new Error(hasil.pesan || "Gagal mengambil data pegawai");
+    }
+
+    const pegawai = hasil.data;
+
+    infoPegawai.innerHTML = `
+      <div style="
+        background:#f5f6f8;
+        padding:12px;
+        border-radius:8px;
+        margin:15px 0;
+      ">
+        <strong>${pegawai.NAMA || "-"}</strong><br>
+        ${pegawai.NAMA_FASYANKES || "-"}<br>
+        ${pegawai.JENIS_TENAGA || "-"}
+      </div>
+    `;
+
+    formPopup.innerHTML = `
+      <label>Tahun Pelatihan</label>
+
+      <select id="tahunKompetensiPopup"
+        style="display:block;width:100%;padding:10px;margin:8px 0 15px;">
+
+        <option value="">Pilih Tahun</option>
+
+        ${Array.from(
+          {length: new Date().getFullYear() - 2021},
+          (_, i) => new Date().getFullYear() - i
+        ).map(tahun =>
+          `<option value="${tahun}">${tahun}</option>`
+        ).join("")}
+
+      </select>
+
+      <label>Nama / Jenis Pelatihan</label>
+
+      <textarea
+        id="namaKompetensiPopup"
+        rows="5"
+        placeholder="Masukkan nama atau jenis pelatihan..."
+        style="display:block;width:100%;padding:10px;margin:8px 0 15px;box-sizing:border-box;">
+      </textarea>
+
+      <div style="display:flex;gap:8px;">
+
+        <button id="simpanKompetensiPopup"
+          style="background:#198754;color:white;border:none;padding:10px 16px;border-radius:6px;cursor:pointer;">
+          Simpan
+        </button>
+
+        <button id="batalKompetensiPopup"
+          style="background:#dc3545;color:white;border:none;padding:10px 16px;border-radius:6px;cursor:pointer;">
+          Batal
+        </button>
+
+      </div>
+    `;
+
+    // TOMBOL SIMPAN
+    document.getElementById("simpanKompetensiPopup")
+      .addEventListener("click", async function() {
+
+        const tahun =
+          document.getElementById("tahunKompetensiPopup").value;
+
+        const pelatihan =
+          document.getElementById("namaKompetensiPopup").value.trim();
+
+        if (!tahun || !pelatihan) {
+          alert("Tahun dan nama pelatihan wajib diisi.");
+          return;
+        }
+
+        this.disabled = true;
+        this.textContent = "Menyimpan...";
+
+        try {
+
+          const simpan = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify({
+              idSDMK: idSDMK,
+              tahun: tahun,
+              pelatihan: pelatihan
+            })
+          });
+
+          const hasilSimpan = await simpan.json();
+
+          if (hasilSimpan.status !== "success") {
+            throw new Error(
+              hasilSimpan.pesan || "Gagal menyimpan pelatihan."
+            );
+          }
+
+          alert("Pelatihan berhasil disimpan.");
+
+          popup.style.display = "none";
+
+          const jenisDipilih =
+            document.getElementById("jenisFasyankes").value;
+
+          const namaDipilih =
+            document.getElementById("namaFasyankes").value;
+
+          muatTabelPegawai(jenisDipilih, namaDipilih);
+
+        } catch (error) {
+
+          console.error(error);
+          alert(error.message || "Terjadi kesalahan saat menyimpan.");
+
+          this.disabled = false;
+          this.textContent = "Simpan";
+
+        }
+
+      });
+
+    // TOMBOL BATAL
+    document.getElementById("batalKompetensiPopup")
+      .addEventListener("click", function() {
+
+        const tahun =
+          document.getElementById("tahunKompetensiPopup").value;
+
+        const pelatihan =
+          document.getElementById("namaKompetensiPopup").value.trim();
+
+        if (tahun || pelatihan) {
+
+          const yakin = confirm("Batalkan pengisian pelatihan?");
+
+          if (!yakin) return;
+
+        }
+
+        popup.style.display = "none";
+
+      });
+    
+  } catch (error) {
+
+    console.error(error);
+
+    infoPegawai.innerHTML =
       "<p>Gagal memuat data pegawai.</p>";
 
   }
