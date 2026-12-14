@@ -2208,7 +2208,13 @@ async function muatTabelPegawai(jenisFasyankes, namaFasyankes) {
           <td>${namaFasyankes}</td>
           <td>${pegawai.JENIS_TENAGA || "-"}</td>
           <td>${pegawai.NAMA || "-"}</td>
-          <td>-</td>
+<td>
+  ${
+    pegawai.PELATIHAN && pegawai.PELATIHAN.length > 0
+      ? pegawai.PELATIHAN.map(p => p).join("<br>")
+      : "-"
+  }
+</td>
         </tr>
       `;
 
