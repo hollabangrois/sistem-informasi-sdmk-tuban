@@ -2232,6 +2232,37 @@ async function muatTabelPegawai(jenisFasyankes, namaFasyankes) {
 
     pegawaiUnik.forEach(pegawai => {
 
+      const daftarPelatihan = pegawai.PELATIHAN || [];
+
+let tampilanPelatihan = "-";
+
+if (daftarPelatihan.length > 0) {
+
+  if (daftarPelatihan.length > 5) {
+
+    const limaPertama = daftarPelatihan
+      .slice(0, 5)
+      .map((p, i) => `${i + 1}. ${p}`);
+
+    const pelatihanTerakhir =
+      `${daftarPelatihan.length}. ${daftarPelatihan[daftarPelatihan.length - 1]}`;
+
+    tampilanPelatihan = [
+      ...limaPertama,
+      "......",
+      pelatihanTerakhir
+    ].join("<br>");
+
+  } else {
+
+    tampilanPelatihan = daftarPelatihan
+      .map((p, i) => `${i + 1}. ${p}`)
+      .join("<br>");
+
+  }
+
+}
+
       html += `
         <tr>
           <td>
@@ -2258,7 +2289,9 @@ async function muatTabelPegawai(jenisFasyankes, namaFasyankes) {
           <td>${pegawai.NAMA || "-"}</td>
 <td>
   ${
-    pegawai.PELATIHAN && pegawai.PELATIHAN.length > 0
+    <td style="white-space:normal; line-height:1.5;">
+  ${tampilanPelatihan}
+</td>
       ? pegawai.PELATIHAN.map(p => p).join("<br>")
       : "-"
   }
