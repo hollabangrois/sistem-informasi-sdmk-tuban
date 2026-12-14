@@ -2238,28 +2238,15 @@ let tampilanPelatihan = "-";
 
 if (daftarPelatihan.length > 0) {
 
+  const limaPertama = daftarPelatihan
+    .slice(0, 5)
+    .map((p, i) => `${i + 1}. ${p}`);
+
   if (daftarPelatihan.length > 5) {
-
-    const limaPertama = daftarPelatihan
-      .slice(0, 5)
-      .map((p, i) => `${i + 1}. ${p}`);
-
-    const pelatihanTerakhir =
-      `${daftarPelatihan.length}. ${daftarPelatihan[daftarPelatihan.length - 1]}`;
-
-    tampilanPelatihan = [
-      ...limaPertama,
-      "......",
-      pelatihanTerakhir
-    ].join("<br>");
-
-  } else {
-
-    tampilanPelatihan = daftarPelatihan
-      .map((p, i) => `${i + 1}. ${p}`)
-      .join("<br>");
-
+    limaPertama.push("...");
   }
+
+  tampilanPelatihan = limaPertama.join("<br>");
 
 }
 
@@ -2287,8 +2274,14 @@ if (daftarPelatihan.length > 0) {
           <td>${namaFasyankes}</td>
           <td>${pegawai.JENIS_TENAGA || "-"}</td>
           <td>${pegawai.NAMA || "-"}</td>
-          <td style="white-space:normal; line-height:1.5;">
-            ${tampilanPelatihan}
+          <td style="white-space:normal; vertical-align:top;">
+            <div style="
+              max-height:70px;
+              overflow:hidden;
+              line-height:1.4;
+            ">
+              ${tampilanPelatihan}
+            </div>
           </td>
         </tr>
       `;
@@ -2381,8 +2374,7 @@ if (daftarPelatihan.length > 0) {
         id="namaKompetensiPopup"
         rows="5"
         placeholder="Masukkan nama atau jenis pelatihan..."
-        style="display:block;width:100%;padding:10px;margin:8px 0 15px;box-sizing:border-box;">
-      </textarea>
+        style="display:block;width:100%;padding:10px;margin:8px 0 15px;box-sizing:border-box;"></textarea>
 
       <div style="display:flex;gap:8px;">
 
