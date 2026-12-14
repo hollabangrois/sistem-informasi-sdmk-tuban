@@ -991,8 +991,25 @@ if (nama === "sip") {
 
         const cariNama = document.getElementById("cariNamaSDMK");
 
-        cariNama.disabled = false;
-        cariNama.value = "";
+cariNama.disabled = true;
+cariNama.value = "";
+
+namaSelect.onchange = function() {
+
+  const jenisDipilih = jenisSelect.value;
+  const namaFasyankesDipilih = this.value;
+
+  if (!namaFasyankesDipilih) {
+    document.getElementById("hasilPencarianSDMK").innerHTML = "";
+    return;
+  }
+
+  muatTabelPegawai(
+    jenisDipilih,
+    namaFasyankesDipilih
+  );
+
+};
       });
 
     } catch (error) {
@@ -1439,14 +1456,6 @@ function cetakLaporan() {
 }
 
 
-
-  // =========================================
-  // EXPORT EXCEL
-  // =========================================
-
-  // =========================================
-// EXPORT EXCEL
-// =========================================
 
 // =========================================
 // EXPORT EXCEL
@@ -2125,7 +2134,104 @@ async function tampilkanDetailSDMK(idSDMK) {
 
 }
 
+async function muatTabelPegawai(jenisFasyankes, namaFasyankes) {
 
+  const hasilPencarian =
+    document.getElementById("hasilPencarianSDMK");
+
+  const detailPegawai =
+    document.getElementById("detailPegawaiSDMK");
+
+  hasilPencarian.innerHTML = "<p>Memuat data pegawai...</p>";
+  detailPegawai.innerHTML = "";
+
+  try {
+
+    const url =
+      API_URL +
+      "?action=cari" +
+      "&jenisFasyankes=" + encodeURIComponent(jenisFasyankes) +
+      "&namaFasyankes=" + encodeURIComponent(namaFasyankes);
+
+    const response = await fetch(url);
+    const hasil = await response.json();
+
+    if (!Array.isArray(hasil) || hasil.length === 0) {
+      hasilPencarian.innerHTML =
+        "<p>Belum ada data pegawai pada fasyankes ini.</p>";
+      return;
+    }
+
+    // Hilangkan pegawai dengan NIP yang sama
+    const pegawaiUnik = new Map();
+
+    hasil.forEach(pegawai => {
+
+      const nip = String(pegawai.NIP || "").trim();
+
+      const kunci = nip
+        ? "NIP_" + nip
+        : "ID_" + pegawai.ID_SDMK;
+
+      if (!pegawaiUnik.has(kunci)) {
+        pegawaiUnik.set(kunci, pegawai);
+      }
+
+    });
+
+    // Tabel pegawai
+    let html = `
+      <div style="overflow-x:auto;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Tambah</th>
+              <th>Nama Fasyankes</th>
+              <th>Jenis Tenaga</th>
+              <th>Nama</th>
+              <th>Pelatihan</th>
+            </tr>
+          </thead>
+          <tbody>
+    `;
+
+    pegawaiUnik.forEach(pegawai => {
+
+      html += `
+        <tr>
+          <td>
+            <button
+              onclick="tampilkanFormTambahKompetensi('${pegawai.ID_SDMK}')">
+              Tambah
+            </button>
+          </td>
+          <td>${namaFasyankes}</td>
+          <td>${pegawai.JENIS_TENAGA || "-"}</td>
+          <td>${pegawai.NAMA || "-"}</td>
+          <td>-</td>
+        </tr>
+      `;
+
+    });
+
+    html += `
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    hasilPencarian.innerHTML = html;
+
+  } catch (error) {
+
+    console.error(error);
+
+    hasilPencarian.innerHTML =
+      "<p>Gagal memuat data pegawai.</p>";
+
+  }
+
+}
 // =========================================
 // DASHBOARD SIP
 // =========================================
