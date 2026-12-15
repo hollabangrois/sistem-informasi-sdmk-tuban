@@ -2416,31 +2416,76 @@ if (daftarPelatihan.length > 0) {
         </table>
       </div>
     `;
-// Tombol navigasi halaman
-if (totalHalaman > 1) {
-  html += `
-    <div style="display:flex;justify-content:center;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap;">
+// Pagination baru
+const awalData = daftarPegawai.length === 0
+  ? 0
+  : indeksAwal + 1;
+
+const akhirData = indeksAwal + pegawaiHalaman.length;
+
+html += `
+  <div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:18px;
+  ">
+
+    <span style="font-size:13px;color:#6b7280;">
+      Showing ${awalData} to ${akhirData} of ${daftarPegawai.length} entries
+    </span>
+
+    <div style="
+      display:flex;
+      align-items:center;
+      gap:5px;
+      flex-wrap:wrap;
+    ">
 
       <button
         onclick="ubahHalamanPegawai(${halamanPegawai - 1})"
         ${halamanPegawai === 1 ? "disabled" : ""}
+        style="padding:7px 12px;border:1px solid #d1d5db;border-radius:6px;background:white;cursor:pointer;"
       >
-        Sebelumnya
+        Previous
       </button>
+`;
 
-      <span>
-        Halaman ${halamanPegawai} dari ${totalHalaman}
-      </span>
+for (let nomor = 1; nomor <= totalHalaman; nomor++) {
 
+  html += `
+    <button
+      onclick="ubahHalamanPegawai(${nomor})"
+      style="
+        min-width:32px;
+        padding:7px 10px;
+        border:1px solid ${nomor === halamanPegawai ? "#2563eb" : "#d1d5db"};
+        border-radius:6px;
+        background:${nomor === halamanPegawai ? "#2563eb" : "white"};
+        color:${nomor === halamanPegawai ? "white" : "#374151"};
+        cursor:pointer;
+      "
+    >
+      ${nomor}
+    </button>
+  `;
+
+}
+
+html += `
       <button
         onclick="ubahHalamanPegawai(${halamanPegawai + 1})"
         ${halamanPegawai === totalHalaman ? "disabled" : ""}
+        style="padding:7px 12px;border:1px solid #d1d5db;border-radius:6px;background:white;cursor:pointer;"
       >
-        Berikutnya
+        Next
       </button>
 
     </div>
-  `;
+  </div>
+`;
 }
     hasilPencarian.innerHTML = html;
 
