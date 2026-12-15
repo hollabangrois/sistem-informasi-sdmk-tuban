@@ -770,7 +770,21 @@
             </select>
 
           </div>
+          <div class="form-group">
 
+  <label>
+    Nama Fasyankes
+  </label>
+
+  <select id="filterFasyankesLaporan">
+
+    <option value="">
+      Semua Fasyankes
+    </option>
+
+  </select>
+
+</div>
 
           <button class="btn btn-primary"
                   onclick="ambilLaporanPublik()">
@@ -967,6 +981,30 @@ if (nama === "sip") {
         throw new Error("Gagal mengambil daftar fasyankes");
       }
 
+      // Isi dropdown filter fasyankes laporan
+const filterLaporan =
+  document.getElementById("filterFasyankesLaporan");
+
+const daftarFasyankesLaporan = [
+  ...new Set(
+    hasil.data.map(item => item.namaFasyankes)
+  )
+].filter(nama => nama).sort();
+
+filterLaporan.innerHTML =
+  '<option value="">Semua Fasyankes</option>';
+
+daftarFasyankesLaporan.forEach(nama => {
+
+  const option = document.createElement("option");
+
+  option.value = nama;
+  option.textContent = nama;
+
+  filterLaporan.appendChild(option);
+
+});
+      
       // Ambil kategori unik dari Google Sheets
       const daftarJenis = [
         ...new Set(
@@ -1066,12 +1104,15 @@ halamanPegawai = 1;
 
     const tahun =
       document.getElementById("tahunLaporan").value;
+    const namaFasyankes =
+  document.getElementById("filterFasyankesLaporan").value;
 
     const url =
-      API_URL +
-      "?action=laporan" +
-      "&tahun=" + encodeURIComponent(tahun) +
-      "&mode=publik";
+  API_URL +
+  "?action=laporan" +
+  "&tahun=" + encodeURIComponent(tahun) +
+  "&mode=publik" +
+  "&namaFasyankes=" + encodeURIComponent(namaFasyankes);
 
 
     fetch(url)
@@ -1670,6 +1711,9 @@ function loginAdminWeb() {
 
 function ambilLaporanAdmin() {
 
+  const namaFasyankes =
+  document.getElementById("filterFasyankesLaporan").value;
+  
   const tahun =
     document.getElementById("tahunLaporan").value;
 
@@ -1682,11 +1726,12 @@ function ambilLaporanAdmin() {
   }
 
   const url =
-    API_URL +
-    "?action=laporan" +
-    "&tahun=" + encodeURIComponent(tahun) +
-    "&mode=admin" +
-    "&token=" + encodeURIComponent(token);
+  API_URL +
+  "?action=laporan" +
+  "&tahun=" + encodeURIComponent(tahun) +
+  "&mode=admin" +
+  "&token=" + encodeURIComponent(token) +
+  "&namaFasyankes=" + encodeURIComponent(namaFasyankes);
 
   fetch(url)
     .then(function(response) {
