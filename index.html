@@ -1178,7 +1178,7 @@ document.getElementById("cariNamaSDMK")
       });
 
       // Tampilkan hasil yang sudah bersih
-      pegawaiUnik.forEach(pegawai => {
+      pegawaiHalaman.forEach(pegawai => {
 
         const item = document.createElement("div");
 
@@ -2168,7 +2168,8 @@ async function tampilkanDetailSDMK(idSDMK) {
 // =========================================
   // TABEL TAMPILKAN PELATIHAN PEGAWAI
   // =========================================
-  
+  let halamanPegawai = 1;
+const jumlahPegawaiPerHalaman = 10;
 async function muatTabelPegawai(jenisFasyankes, namaFasyankes) {
 
   const hasilPencarian =
@@ -2214,6 +2215,25 @@ async function muatTabelPegawai(jenisFasyankes, namaFasyankes) {
 
     });
 
+// Pengaturan pagination
+const daftarPegawai = Array.from(pegawaiUnik.values());
+
+const totalHalaman = Math.ceil(
+  daftarPegawai.length / jumlahPegawaiPerHalaman
+);
+
+if (halamanPegawai > totalHalaman) {
+  halamanPegawai = 1;
+}
+
+const indeksAwal =
+  (halamanPegawai - 1) * jumlahPegawaiPerHalaman;
+
+const pegawaiHalaman = daftarPegawai.slice(
+  indeksAwal,
+  indeksAwal + jumlahPegawaiPerHalaman
+);
+    
     // Tabel pegawai
     let html = `
       <div style="overflow-x:auto;">
