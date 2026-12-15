@@ -2172,30 +2172,8 @@ async function tampilkanDetailSDMK(idSDMK) {
   let kataKunciPegawai = "";
 const jumlahPegawaiPerHalaman = 10;
   function ubahHalamanPegawai(halaman) {
-  function cariPegawaiLangsung(kataKunci) {
+  function ubahHalamanPegawai(halaman) {
 
-  kataKunciPegawai = kataKunci;
-
-  halamanPegawai = 1;
-
-  muatTabelPegawai(
-    document.getElementById("jenisFasyankes").value,
-    document.getElementById("namaFasyankes").value
-  ).then(() => {
-
-    const inputCari = document.getElementById("filterNamaPegawai");
-
-    if (inputCari) {
-      inputCari.focus();
-      inputCari.setSelectionRange(
-        kataKunci.length,
-        kataKunci.length
-      );
-    }
-
-  });
-
-}
   halamanPegawai = halaman;
 
   muatTabelPegawai(
@@ -2204,6 +2182,20 @@ const jumlahPegawaiPerHalaman = 10;
   );
 
 }
+
+
+function cariPegawaiLangsung(kataKunci) {
+
+  kataKunciPegawai = kataKunci;
+  halamanPegawai = 1;
+
+  muatTabelPegawai(
+    document.getElementById("jenisFasyankes").value,
+    document.getElementById("namaFasyankes").value
+  );
+
+}
+    
 async function muatTabelPegawai(jenisFasyankes, namaFasyankes) {
 
   const hasilPencarian =
