@@ -2169,10 +2169,12 @@ async function tampilkanDetailSDMK(idSDMK) {
   // TABEL TAMPILKAN PELATIHAN PEGAWAI
   // =========================================
   let halamanPegawai = 1;
-  let kataKunciPegawai = "";
+let kataKunciPegawai = "";
 const jumlahPegawaiPerHalaman = 10;
-  function ubahHalamanPegawai(halaman) {
-  function ubahHalamanPegawai(halaman) {
+
+
+// Fungsi pindah halaman
+function ubahHalamanPegawai(halaman) {
 
   halamanPegawai = halaman;
 
@@ -2184,6 +2186,7 @@ const jumlahPegawaiPerHalaman = 10;
 }
 
 
+// Fungsi pencarian nama
 function cariPegawaiLangsung(kataKunci) {
 
   kataKunciPegawai = kataKunci;
