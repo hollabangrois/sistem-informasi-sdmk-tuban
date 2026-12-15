@@ -2169,9 +2169,33 @@ async function tampilkanDetailSDMK(idSDMK) {
   // TABEL TAMPILKAN PELATIHAN PEGAWAI
   // =========================================
   let halamanPegawai = 1;
+  let kataKunciPegawai = "";
 const jumlahPegawaiPerHalaman = 10;
   function ubahHalamanPegawai(halaman) {
+  function cariPegawaiLangsung(kataKunci) {
 
+  kataKunciPegawai = kataKunci;
+
+  halamanPegawai = 1;
+
+  muatTabelPegawai(
+    document.getElementById("jenisFasyankes").value,
+    document.getElementById("namaFasyankes").value
+  ).then(() => {
+
+    const inputCari = document.getElementById("filterNamaPegawai");
+
+    if (inputCari) {
+      inputCari.focus();
+      inputCari.setSelectionRange(
+        kataKunci.length,
+        kataKunci.length
+      );
+    }
+
+  });
+
+}
   halamanPegawai = halaman;
 
   muatTabelPegawai(
@@ -2226,8 +2250,16 @@ async function muatTabelPegawai(jenisFasyankes, namaFasyankes) {
     });
 
 // Pengaturan pagination
-const daftarPegawai = Array.from(pegawaiUnik.values());
+const semuaPegawai = Array.from(pegawaiUnik.values());
 
+// Filter pencarian nama
+const daftarPegawai = semuaPegawai.filter(pegawai =>
+  String(pegawai.NAMA || "")
+    .toLowerCase()
+    .includes(kataKunciPegawai.toLowerCase())
+);
+
+// Pengaturan pagination
 const totalHalaman = Math.ceil(
   daftarPegawai.length / jumlahPegawaiPerHalaman
 );
@@ -2246,6 +2278,17 @@ const pegawaiHalaman = daftarPegawai.slice(
     
     // Tabel pegawai
     let html = `
+      <div style="margin-bottom:15px;">
+        <input
+          type="text"
+          id="filterNamaPegawai"
+          placeholder="Cari nama pegawai..."
+          value="${kataKunciPegawai}"
+          oninput="cariPegawaiLangsung(this.value)"
+          style="width:100%;max-width:400px;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box;"
+        >
+      </div>
+
       <div style="max-height:500px; overflow-y:auto; overflow-x:auto; border:1px solid #e5e7eb; border-radius:8px;">
         <table class="table">
           <thead>
