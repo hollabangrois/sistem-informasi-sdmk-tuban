@@ -1040,7 +1040,7 @@ namaSelect.onchange = function() {
     jenisDipilih,
     namaFasyankesDipilih
   );
-
+halamanPegawai = 1;
 };
       });
 
@@ -2170,6 +2170,16 @@ async function tampilkanDetailSDMK(idSDMK) {
   // =========================================
   let halamanPegawai = 1;
 const jumlahPegawaiPerHalaman = 10;
+  function ubahHalamanPegawai(halaman) {
+
+  halamanPegawai = halaman;
+
+  muatTabelPegawai(
+    document.getElementById("jenisFasyankes").value,
+    document.getElementById("namaFasyankes").value
+  );
+
+}
 async function muatTabelPegawai(jenisFasyankes, namaFasyankes) {
 
   const hasilPencarian =
@@ -2315,7 +2325,32 @@ if (daftarPelatihan.length > 0) {
         </table>
       </div>
     `;
+// Tombol navigasi halaman
+if (totalHalaman > 1) {
+  html += `
+    <div style="display:flex;justify-content:center;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap;">
 
+      <button
+        onclick="ubahHalamanPegawai(${halamanPegawai - 1})"
+        ${halamanPegawai === 1 ? "disabled" : ""}
+      >
+        Sebelumnya
+      </button>
+
+      <span>
+        Halaman ${halamanPegawai} dari ${totalHalaman}
+      </span>
+
+      <button
+        onclick="ubahHalamanPegawai(${halamanPegawai + 1})"
+        ${halamanPegawai === totalHalaman ? "disabled" : ""}
+      >
+        Berikutnya
+      </button>
+
+    </div>
+  `;
+}
     hasilPencarian.innerHTML = html;
 
   } catch (error) {
