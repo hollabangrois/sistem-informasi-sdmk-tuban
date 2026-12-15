@@ -2168,9 +2168,13 @@ async function tampilkanDetailSDMK(idSDMK) {
 // =========================================
   // TABEL TAMPILKAN PELATIHAN PEGAWAI
   // =========================================
-  let halamanPegawai = 1;
+let halamanPegawai = 1;
 let kataKunciPegawai = "";
 const jumlahPegawaiPerHalaman = 10;
+
+// Penyimpanan data pegawai sementara
+let cachePegawai = {};
+let timerPencarianPegawai = null;
 
 
 // Fungsi pindah halaman
@@ -2188,6 +2192,38 @@ function ubahHalamanPegawai(halaman) {
 
 // Fungsi pencarian nama
 function cariPegawaiLangsung(kataKunci) {
+
+  kataKunciPegawai = kataKunci;
+  halamanPegawai = 1;
+
+  // Batalkan proses pencarian sebelumnya
+  clearTimeout(timerPencarianPegawai);
+
+  // Tunggu pengguna berhenti mengetik 300 ms
+  timerPencarianPegawai = setTimeout(() => {
+
+    muatTabelPegawai(
+      document.getElementById("jenisFasyankes").value,
+      document.getElementById("namaFasyankes").value
+    ).then(() => {
+
+      // Kembalikan fokus ke kotak pencarian
+      const inputCari =
+        document.getElementById("filterNamaPegawai");
+
+      if (inputCari) {
+        inputCari.focus();
+        inputCari.setSelectionRange(
+          kataKunci.length,
+          kataKunci.length
+        );
+      }
+
+    });
+
+  }, 300);
+
+}
 
   kataKunciPegawai = kataKunci;
   halamanPegawai = 1;
@@ -2212,14 +2248,32 @@ async function muatTabelPegawai(jenisFasyankes, namaFasyankes) {
 
   try {
 
-    const url =
-      API_URL +
-      "?action=cari" +
-      "&jenisFasyankes=" + encodeURIComponent(jenisFasyankes) +
-      "&namaFasyankes=" + encodeURIComponent(namaFasyankes);
+    const kunciCache =
+  jenisFasyankes + "_" + namaFasyankes;
 
-    const response = await fetch(url);
-    const hasil = await response.json();
+let hasil;
+
+if (cachePegawai[kunciCache]) {
+
+  // Gunakan data yang sudah tersimpan
+  hasil = cachePegawai[kunciCache];
+
+} else {
+
+  // Ambil data dari server hanya sekali
+  const url =
+    API_URL +
+    "?action=cari" +
+    "&jenisFasyankes=" + encodeURIComponent(jenisFasyankes) +
+    "&namaFasyankes=" + encodeURIComponent(namaFasyankes);
+
+  const response = await fetch(url);
+  hasil = await response.json();
+
+  // Simpan data untuk pencarian berikutnya
+  cachePegawai[kunciCache] = hasil;
+
+}
 
     if (!Array.isArray(hasil) || hasil.length === 0) {
       hasilPencarian.innerHTML =
@@ -2536,7 +2590,13 @@ if (totalHalaman > 1) {
           const namaDipilih =
             document.getElementById("namaFasyankes").value;
 
-          muatTabelPegawai(jenisDipilih, namaDipilih);
+          // Hapus cache agar data terbaru diambil dari server
+const kunciCache = jenisDipilih + "_" + namaDipilih;
+
+delete cachePegawai[kunciCache];
+
+// Muat ulang tabel dengan data terbaru
+muatTabelPegawai(jenisDipilih, namaDipilih);
 
         } catch (error) {
 
