@@ -2804,7 +2804,16 @@ dataCapaianTersaring.forEach(function(item) {
       daftarCapaian += `
 
   <div class="kartu-capaian"
-       data-jenis="${item.jenisFasyankes}"
+     data-jenis="${item.jenisFasyankes}"
+     data-fasyankes="${encodeURIComponent(item.namaFasyankes)}"
+     style="
+       padding:16px;
+       border:1px solid #e5e7eb;
+       border-radius:9px;
+       background:white;
+       cursor:pointer;
+       transition:all 0.2s ease;
+     "
        style="
          padding:16px;
          border:1px solid #e5e7eb;
@@ -2986,6 +2995,224 @@ dataCapaianTersaring.forEach(function(item) {
       </div>
 
     `;
+
+    // =====================================
+    // POPUP PEGAWAI BELUM PELATIHAN
+    // =====================================
+
+    document.querySelectorAll(
+      "#daftarKartuCapaian .kartu-capaian"
+    ).forEach(function(kartu) {
+
+      kartu.addEventListener("click", async function() {
+
+        const namaFasyankes = decodeURIComponent(
+          this.dataset.fasyankes
+        );
+
+        const tahun = document.getElementById(
+          "pilihTahunCapaian"
+        ).value;
+
+        // Membuat popup
+        const overlay = document.createElement("div");
+
+        overlay.style.cssText = `
+          position:fixed;
+          inset:0;
+          background:rgba(15,23,42,0.55);
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          z-index:99999;
+          padding:15px;
+        `;
+
+        const popup = document.createElement("div");
+
+        popup.style.cssText = `
+          background:white;
+          width:100%;
+          max-width:650px;
+          max-height:85vh;
+          border-radius:12px;
+          padding:22px;
+          box-sizing:border-box;
+          display:flex;
+          flex-direction:column;
+          box-shadow:0 15px 40px rgba(0,0,0,0.2);
+        `;
+
+        const judul = document.createElement("div");
+
+        judul.textContent =
+          "Pegawai Belum Mengikuti Pelatihan";
+
+        judul.style.cssText = `
+          font-size:18px;
+          font-weight:700;
+          color:#1e293b;
+          margin-bottom:6px;
+        `;
+
+        const informasi = document.createElement("div");
+
+        informasi.textContent =
+          namaFasyankes + " | Tahun " + tahun;
+
+        informasi.style.cssText = `
+          font-size:13px;
+          color:#64748b;
+          margin-bottom:15px;
+        `;
+
+        const isi = document.createElement("div");
+
+        isi.textContent = "Memuat data pegawai...";
+
+        isi.style.cssText = `
+          overflow-y:auto;
+          min-height:100px;
+          max-height:55vh;
+          border-top:1px solid #e5e7eb;
+          padding-top:12px;
+        `;
+
+        const tombolTutup = document.createElement("button");
+
+        tombolTutup.textContent = "Tutup";
+
+        tombolTutup.style.cssText = `
+          margin-top:15px;
+          padding:10px;
+          background:#64748b;
+          color:white;
+          border:none;
+          border-radius:7px;
+          cursor:pointer;
+        `;
+
+        tombolTutup.onclick = function() {
+          overlay.remove();
+        };
+
+        popup.appendChild(judul);
+        popup.appendChild(informasi);
+        popup.appendChild(isi);
+        popup.appendChild(tombolTutup);
+
+        overlay.appendChild(popup);
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener("click", function(e) {
+          if (e.target === overlay) {
+            overlay.remove();
+          }
+        });
+
+        // Mengambil data dari Apps Script
+        try {
+
+          const response = await fetch(
+            API_URL +
+            "?action=pegawaiBelumPelatihan" +
+            "&tahun=" + encodeURIComponent(tahun) +
+            "&namaFasyankes=" +
+            encodeURIComponent(namaFasyankes)
+          );
+
+          const hasil = await response.json();
+
+          if (hasil.status !== "success") {
+            throw new Error("Gagal mengambil data pegawai.");
+          }
+
+          isi.innerHTML = "";
+
+          const ringkasan = document.createElement("div");
+
+          ringkasan.textContent =
+            "Total belum pelatihan: " +
+            hasil.totalBelumPelatihan +
+            " pegawai";
+
+          ringkasan.style.cssText = `
+            font-weight:700;
+            color:#dc3545;
+            margin-bottom:15px;
+            font-size:14px;
+          `;
+
+          isi.appendChild(ringkasan);
+
+          if (hasil.data.length === 0) {
+
+            const kosong = document.createElement("div");
+
+            kosong.textContent =
+              "Semua pegawai telah mengikuti pelatihan pada tahun ini.";
+
+            kosong.style.cssText = `
+              text-align:center;
+              padding:25px 10px;
+              color:#64748b;
+            `;
+
+            isi.appendChild(kosong);
+
+          } else {
+
+            hasil.data.forEach(function(pegawai, index) {
+
+              const baris = document.createElement("div");
+
+              baris.style.cssText = `
+                padding:12px 5px;
+                border-bottom:1px solid #e5e7eb;
+              `;
+
+              const nama = document.createElement("div");
+
+              nama.textContent =
+                (index + 1) + ". " + pegawai.nama;
+
+              nama.style.cssText = `
+                font-weight:600;
+                color:#1e293b;
+                font-size:14px;
+              `;
+
+              const jenis = document.createElement("div");
+
+              jenis.textContent = pegawai.jenisTenaga || "-";
+
+              jenis.style.cssText = `
+                font-size:12px;
+                color:#64748b;
+                margin-top:4px;
+              `;
+
+              baris.appendChild(nama);
+              baris.appendChild(jenis);
+
+              isi.appendChild(baris);
+
+            });
+
+          }
+
+        } catch (error) {
+
+          console.error("Gagal memuat pegawai:", error);
+
+          isi.textContent =
+            "Gagal memuat data pegawai. Silakan coba kembali.";
+
+        }
+
+      });
+
+    });
 
     // =====================================
     // EVENT PILIHAN TAHUN
