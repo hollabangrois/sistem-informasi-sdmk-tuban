@@ -3145,6 +3145,222 @@ dataCapaianTersaring.forEach(function(item) {
 
           isi.appendChild(ringkasan);
 
+          
+          // =====================================
+          // TOMBOL EXPORT EXCEL DAN PDF
+          // =====================================
+
+          const areaExport = document.createElement("div");
+
+          areaExport.style.cssText = `
+            display:flex;
+            gap:8px;
+            margin-bottom:15px;
+            flex-wrap:wrap;
+          `;
+
+          const tombolExcel = document.createElement("button");
+
+          tombolExcel.textContent = "Export Excel";
+
+          tombolExcel.style.cssText = `
+            background:#198754;
+            color:white;
+            border:none;
+            padding:9px 14px;
+            border-radius:7px;
+            cursor:pointer;
+            font-weight:600;
+          `;
+
+          const tombolPDF = document.createElement("button");
+
+          tombolPDF.textContent = "Export PDF";
+
+          tombolPDF.style.cssText = `
+            background:#dc3545;
+            color:white;
+            border:none;
+            padding:9px 14px;
+            border-radius:7px;
+            cursor:pointer;
+            font-weight:600;
+          `;
+
+          // EXPORT EXCEL
+          tombolExcel.onclick = function() {
+
+            const barisExcel = hasil.data.map(function(pegawai, index) {
+
+              return `
+                <tr>
+                  <td>${index + 1}</td>
+                  <td>${pegawai.nama}</td>
+                  <td>${pegawai.jenisTenaga || "-"}</td>
+                </tr>
+              `;
+
+            }).join("");
+
+            const kontenExcel = `
+              <html>
+              <head>
+                <meta charset="UTF-8">
+              </head>
+              <body>
+                <h2>DAFTAR PEGAWAI BELUM PELATIHAN</h2>
+                <p>Fasyankes: ${namaFasyankes}</p>
+                <p>Tahun: ${tahun}</p>
+                <p>Total: ${hasil.totalBelumPelatihan} Pegawai</p>
+
+                <table border="1">
+                  <tr>
+                    <th>No</th>
+                    <th>Nama Pegawai</th>
+                    <th>Jenis Tenaga</th>
+                  </tr>
+                  ${barisExcel}
+                </table>
+              </body>
+              </html>
+            `;
+
+            const blob = new Blob(
+              ["\ufeff", kontenExcel],
+              { type: "application/vnd.ms-excel;charset=utf-8;" }
+            );
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download =
+              "Belum_Pelatihan_" +
+              namaFasyankes.replace(/\s+/g, "_") +
+              "_" + tahun + ".xls";
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            URL.revokeObjectURL(url);
+
+          };
+
+          // EXPORT PDF
+          tombolPDF.onclick = function() {
+
+            const jendelaPDF = window.open("", "_blank");
+
+            if (!jendelaPDF) {
+              alert("Izinkan pop-up browser untuk mencetak PDF.");
+              return;
+            }
+
+            const barisPDF = hasil.data.map(function(pegawai, index) {
+
+              return `
+                <tr>
+                  <td>${index + 1}</td>
+                  <td>${pegawai.nama}</td>
+                  <td>${pegawai.jenisTenaga || "-"}</td>
+                </tr>
+              `;
+
+            }).join("");
+
+            jendelaPDF.document.write(`
+              <!DOCTYPE html>
+              <html>
+              <head>
+                <meta charset="UTF-8">
+                <title>Daftar Belum Pelatihan</title>
+
+                <style>
+                  body {
+                    font-family: Arial, sans-serif;
+                    padding: 25px;
+                    color: #1e293b;
+                  }
+
+                  h2 {
+                    text-align: center;
+                    font-size: 18px;
+                  }
+
+                  .info {
+                    margin-bottom: 18px;
+                    font-size: 13px;
+                    line-height: 1.7;
+                  }
+
+                  table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 11px;
+                  }
+
+                  th, td {
+                    border: 1px solid #999;
+                    padding: 7px;
+                    text-align: left;
+                  }
+
+                  th {
+                    background: #e5e7eb;
+                  }
+
+                  @media print {
+                    body {
+                      padding: 0;
+                    }
+                  }
+                </style>
+              </head>
+
+              <body>
+
+                <h2>DAFTAR PEGAWAI BELUM MENGIKUTI PELATIHAN</h2>
+
+                <div class="info">
+                  <b>Fasyankes:</b> ${namaFasyankes}<br>
+                  <b>Tahun:</b> ${tahun}<br>
+                  <b>Total Pegawai:</b> ${hasil.totalBelumPelatihan}
+                </div>
+
+                <table>
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th>Nama Pegawai</th>
+                      <th>Jenis Tenaga</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    ${barisPDF}
+                  </tbody>
+                </table>
+
+              </body>
+              </html>
+            `);
+
+            jendelaPDF.document.close();
+
+            jendelaPDF.onload = function() {
+              jendelaPDF.print();
+            };
+
+          };
+
+          areaExport.appendChild(tombolExcel);
+          areaExport.appendChild(tombolPDF);
+
+          isi.appendChild(areaExport);
+
+
           if (hasil.data.length === 0) {
 
             const kosong = document.createElement("div");
