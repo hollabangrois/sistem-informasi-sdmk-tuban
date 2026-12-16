@@ -1230,8 +1230,10 @@ document.addEventListener("DOMContentLoaded", async function() {
   // LAPORAN PUBLIK
   // =========================================
 
-  function ambilLaporanPublik() {
+  async function ambilLaporanPublik() {
 
+    tampilkanLoading();
+    
     const tahun =
       document.getElementById("tahunLaporan").value;
     const namaFasyankes =
@@ -1244,34 +1246,29 @@ document.addEventListener("DOMContentLoaded", async function() {
   "&mode=publik" +
   "&namaFasyankes=" + encodeURIComponent(namaFasyankes);
 
+try {
 
-    fetch(url)
-      .then(function(response) {
-        return response.json();
-      })
+  const response = await fetch(url);
+  const hasil = await response.json();
 
-      .then(function(hasil) {
+  if (hasil.status !== "success") {
+    alert(hasil.pesan || "Gagal mengambil laporan.");
+    return;
+  }
 
-        if (hasil.status !== "success") {
+  tampilkanLaporan(hasil);
 
-          alert(hasil.pesan || "Gagal mengambil laporan.");
+} catch (error) {
 
-          return;
-        }
+  alert("Tidak dapat terhubung ke server.");
+  console.error(error);
 
-        tampilkanLaporan(hasil);
+} finally {
 
-      })
+  sembunyikanLoading();
 
-      .catch(function(error) {
-
-        alert(
-          "Tidak dapat terhubung ke server."
-        );
-
-        console.error(error);
-
-      });
+}
+    
 
   }
 
@@ -1839,7 +1836,9 @@ function loginAdminWeb() {
 // LAPORAN DETAIL ADMIN
 // =========================================
 
-function ambilLaporanAdmin() {
+async function ambilLaporanAdmin() {
+
+  tampilkanLoading();
 
   const namaFasyankes =
   document.getElementById("filterFasyankesLaporan").value;
@@ -1863,24 +1862,28 @@ function ambilLaporanAdmin() {
   "&token=" + encodeURIComponent(token) +
   "&namaFasyankes=" + encodeURIComponent(namaFasyankes);
 
-  fetch(url)
-    .then(function(response) {
-      return response.json();
-    })
-    .then(function(hasil) {
+  try {
 
-      if (hasil.status !== "success") {
-        alert(hasil.pesan || "Gagal mengambil laporan Admin.");
-        return;
-      }
+  const response = await fetch(url);
+  const hasil = await response.json();
 
-      tampilkanLaporanAdmin(hasil);
+  if (hasil.status !== "success") {
+    alert(hasil.pesan || "Gagal mengambil laporan Admin.");
+    return;
+  }
 
-    })
-    .catch(function(error) {
-      console.error(error);
-      alert("Tidak dapat terhubung ke server.");
-    });
+  tampilkanLaporanAdmin(hasil);
+
+} catch (error) {
+
+  console.error(error);
+  alert("Tidak dapat terhubung ke server.");
+
+} finally {
+
+  sembunyikanLoading();
+
+}
 
 }
   // =========================================
