@@ -1368,7 +1368,7 @@ document.getElementById("cariNamaSDMK")
         item.style.cursor = "pointer";
 
         item.addEventListener("click", function() {
-          tampilkanDetailSDMK(pegawai.ID_SDMK);
+          await tampilkanDetailSDMK(pegawai.ID_SDMK);
         });
 
         hasilPencarian.appendChild(item);
@@ -2298,7 +2298,7 @@ async function tampilkanDetailSDMK(idSDMK) {
 
         alert("Pelatihan berhasil disimpan.");
 
-        tampilkanDetailSDMK(idSDMK);
+        await tampilkanDetailSDMK(idSDMK);
 
       } catch (error) {
 
