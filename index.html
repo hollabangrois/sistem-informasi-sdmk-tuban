@@ -1211,13 +1211,19 @@ halamanPegawai = 1;
   }
 
   // Jalankan saat halaman dibuka
+document.addEventListener("DOMContentLoaded", async function() {
+
   tampilkanLoading();
 
-Promise.all([
-  muatDaftarFasyankes(),
-  muatDashboardSIP()
-]).finally(() => {
-  sembunyikanLoading();
+  try {
+    await Promise.all([
+      muatDaftarFasyankes(),
+      muatDashboardSIP()
+    ]);
+  } finally {
+    sembunyikanLoading();
+  }
+
 });
 
   // =========================================
