@@ -1963,6 +1963,8 @@ function tampilkanLaporanAdmin(hasil) {
 
 async function tampilkanDetailSDMK(idSDMK) {
 
+  tampilkanLoading();
+  
   const tempatDetail = document.getElementById("detailPegawaiSDMK");
 
   tempatDetail.innerHTML = "Memuat data pegawai...";
@@ -2271,7 +2273,7 @@ async function tampilkanDetailSDMK(idSDMK) {
 
       tombolSimpan.disabled = true;
       tombolSimpan.textContent = "Menyimpan...";
-
+      tampilkanLoading();
       try {
 
         const simpan = await fetch(API_URL, {
@@ -2305,6 +2307,9 @@ async function tampilkanDetailSDMK(idSDMK) {
 
         tombolSimpan.disabled = false;
         tombolSimpan.textContent = "Simpan";
+        } finally {
+
+        sembunyikanLoading();
 
       }
 
@@ -2323,12 +2328,16 @@ async function tampilkanDetailSDMK(idSDMK) {
       hasilPencarian.innerHTML = "";
     }
 
-  } catch (error) {
+    } catch (error) {
 
     console.error(error);
 
     tempatDetail.innerHTML =
       "<p>Gagal menampilkan detail pegawai.</p>";
+
+  } finally {
+
+    sembunyikanLoading();
 
   }
 
