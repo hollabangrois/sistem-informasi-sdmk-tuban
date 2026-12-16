@@ -1367,7 +1367,7 @@ document.getElementById("cariNamaSDMK")
         item.style.borderRadius = "8px";
         item.style.cursor = "pointer";
 
-        item.addEventListener("click", function() {
+        item.addEventListener("click", async function() {
           await tampilkanDetailSDMK(pegawai.ID_SDMK);
         });
 
