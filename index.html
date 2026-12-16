@@ -3661,6 +3661,8 @@ document.getElementById("pilihJenisFasyankes")
   
 async function muatMonitoringSIP() {
 
+  tampilkanLoading();
+  
   const halamanSIP =
     document.getElementById("halaman-sip");
 
@@ -4555,7 +4557,7 @@ document.getElementById("kartuBerakhirSIP").onclick = function() {
 jalankanFilterSIP();
 
     
-  } catch (error) {
+    } catch (error) {
 
     console.error(error);
 
@@ -4569,6 +4571,10 @@ jalankanFilterSIP();
         Silakan coba kembali.
       </div>
     `;
+
+  } finally {
+
+    sembunyikanLoading();
 
   }
 
