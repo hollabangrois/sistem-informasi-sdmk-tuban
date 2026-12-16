@@ -2420,6 +2420,8 @@ function cariPegawaiLangsung(kataKunci) {
     
 async function muatTabelPegawai(jenisFasyankes, namaFasyankes) {
 
+    tampilkanLoading();
+
   const hasilPencarian =
     document.getElementById("hasilPencarianSDMK");
 
@@ -2678,7 +2680,7 @@ html += `
     console.error(error);
 
     hasilPencarian.innerHTML =
-      "<p>Gagal memuat data pegawai.</p>";
+      
 
   }
 
@@ -2860,12 +2862,16 @@ muatTabelPegawai(jenisDipilih, namaDipilih);
 
       });
     
-  } catch (error) {
+    } catch (error) {
 
     console.error(error);
 
-    infoPegawai.innerHTML =
+    hasilPencarian.innerHTML =
       "<p>Gagal memuat data pegawai.</p>";
+
+  } finally {
+
+    sembunyikanLoading();
 
   }
 
